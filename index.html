@@ -525,6 +525,9 @@
                     state.collection = col;
                     state.wantlist = want || [];
                     updateConnectionBadge(savedUser || 'Synced');
+                    populateFilterDropdowns();
+                    updateSummaryMetrics();
+                    applyFiltersAndRender();
                 } else {
                     loadDemoMode(false);
                 }
