@@ -2,7 +2,7 @@
 <html lang="en" class="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#0d0d0f">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -48,7 +48,6 @@
             font-family: 'Inter', sans-serif;
             overflow-x: hidden;
         }
-        /* Subtle audiophile vinyl grooves */
         .vinyl-disc {
             background:
                 radial-gradient(circle at center, #0d0d0f 0%, #0d0d0f 18%, #1e1e22 19%, #141416 21%, #1b1b1e 23%, #111113 40%, #1c1c20 42%, #111113 60%, #19191d 62%, #101012 100%);
@@ -59,7 +58,7 @@
             transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
         }
         .record-card:hover .vinyl-peek {
-            transform: translateX(24%);
+            transform: translateX(22%);
         }
         .record-card:hover .sleeve-wrap {
             transform: translateY(-2px);
@@ -80,13 +79,15 @@
             to { opacity: 1; transform: translateY(0); }
         }
         .animate-fade-in {
-            animation: fadeIn 0.25s ease-out;
+            animation: fadeIn 0.22s ease-out;
         }
-        /* Custom sleek scrollbars */
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: #0d0d0f; }
         ::-webkit-scrollbar-thumb { background: #26262c; border-radius: 9999px; }
         ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+        select {
+            text-overflow: ellipsis;
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col bg-vault-bg text-vault-text selection:bg-vault-accent selection:text-black">
@@ -231,15 +232,15 @@
                 </div>
             </div>
 
-            <!-- Row 2: Filters, Shelf Order & Sort -->
-            <div class="flex flex-wrap items-center gap-2">
-                <select id="filter-genre" onchange="applyFiltersAndRender()" class="px-3 py-1.5 rounded-lg bg-vault-card border border-vault-border text-xs text-vault-text focus:outline-none focus:border-vault-accent">
+            <!-- Row 2: Filters, Shelf Order & Sort (clean 2-col grid on mobile) -->
+            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
+                <select id="filter-genre" onchange="applyFiltersAndRender()" class="w-full sm:w-auto px-3 py-2 sm:py-1.5 rounded-lg bg-vault-card border border-vault-border text-xs text-vault-text focus:outline-none focus:border-vault-accent">
                     <option value="">All Genres</option>
                 </select>
-                <select id="filter-format" onchange="applyFiltersAndRender()" class="px-3 py-1.5 rounded-lg bg-vault-card border border-vault-border text-xs text-vault-text focus:outline-none focus:border-vault-accent">
+                <select id="filter-format" onchange="applyFiltersAndRender()" class="w-full sm:w-auto px-3 py-2 sm:py-1.5 rounded-lg bg-vault-card border border-vault-border text-xs text-vault-text focus:outline-none focus:border-vault-accent">
                     <option value="">All Formats</option>
                 </select>
-                <select id="filter-tag" onchange="applyFiltersAndRender()" class="px-3 py-1.5 rounded-lg bg-vault-card border border-vault-border text-xs text-vault-text focus:outline-none focus:border-vault-accent">
+                <select id="filter-tag" onchange="applyFiltersAndRender()" class="w-full sm:w-auto px-3 py-2 sm:py-1.5 rounded-lg bg-vault-card border border-vault-border text-xs text-vault-text focus:outline-none focus:border-vault-accent">
                     <option value="">All Tags</option>
                     <option value="Signed">Signed</option>
                     <option value="Limited / Colored">Limited / Colored</option>
@@ -248,668 +249,445 @@
                     <option value="Lent Out">Lent Out</option>
                 </select>
 
-                <button id="btn-shelf-order" onclick="toggleShelfOrder()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-vault-card hover:bg-vault-hover border border-vault-border text-xs text-vault-text transition-colors">
-                    <i data-lucide="library" class="w-3.5 h-3.5 text-vault-accent"></i>
+                <button id="btn-shelf-order" onclick="toggleShelfOrder()" class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg bg-vault-card hover:bg-vault-hover border border-vault-border text-xs text-vault-text transition-colors">
+                    <i data-lucide="library" class="w-3.5 h-3.5 text-vault-accent shrink-0"></i>
                     <span>Shelf Order</span>
                 </button>
 
-                <div class="ml-auto flex items-center gap-2">
+                <div class="col-span-2 w-full sm:w-auto sm:ml-auto flex items-center gap-2">
                     <span id="record-count" class="text-xs text-vault-muted hidden md:inline">0 records</span>
-                    <select id="sort-select" onchange="applyFiltersAndRender()" class="px-3 py-1.5 rounded-lg bg-vault-card border border-vault-border text-xs text-vault-text focus:outline-none focus:border-vault-accent">
+                    <select id="sort-select" onchange="applyFiltersAndRender()" class="w-full sm:w-auto px-3 py-2 sm:py-1.5 rounded-lg bg-vault-card border border-vault-border text-xs text-vault-text focus:outline-none focus:border-vault-accent">
                         <option value="artist-asc">Artist (A–Z)</option>
                         <option value="shelf-order">Shelf Order (Last Name, Year)</option>
                         <option value="year-desc">Year (Newest)</option>
                         <option value="year-asc">Year (Oldest)</option>
-                        <option value="plays-desc">Most Played</option>
-                        <option value="lastspun-asc">Least Recently Played</option>
-                        <option value="lastspun-desc">Recently Spun</option>
+                        <option value="added-desc">Recently Added</option>
+                        <option value="spins-desc">Most Played</option>
+                        <option value="spins-asc">Least Recently Played</option>
+                        <option value="last-spun-desc">Recently Spun</option>
                     </select>
                 </div>
-
-                <button id="btn-reset-filters" onclick="resetFilters()" class="hidden text-xs text-vault-accent hover:underline px-1.5">Reset</button>
             </div>
         </div>
     </section>
 
-    <!-- Main Viewport -->
+    <!-- Main Content Area -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <!-- Summary Strip -->
-        <div id="summary-bar" class="mb-6 grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div class="rounded-xl bg-vault-card border border-vault-border px-4 py-3 cursor-pointer hover:border-vault-accent/40 transition-colors" onclick="switchTab('collection')">
-                <span class="block text-[10px] uppercase tracking-wider text-vault-muted">Collection</span>
-                <span id="stat-total-records" class="font-display font-bold text-lg text-white">0</span>
+
+        <!-- Summary Metrics Bar -->
+        <section id="summary-bar" class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+            <div class="p-4 rounded-2xl bg-vault-card border border-vault-border">
+                <p class="text-[11px] uppercase tracking-wider text-vault-muted font-medium">Collection</p>
+                <p id="stat-total-records" class="font-display font-bold text-2xl text-white mt-1">0</p>
             </div>
-            <div class="rounded-xl bg-vault-card border border-vault-border px-4 py-3">
-                <span class="block text-[10px] uppercase tracking-wider text-vault-muted">Total Spins</span>
-                <span id="stat-total-spins" class="font-display font-bold text-lg text-vault-accent">0</span>
+            <div class="p-4 rounded-2xl bg-vault-card border border-vault-border">
+                <p class="text-[11px] uppercase tracking-wider text-vault-muted font-medium">Total Spins</p>
+                <p id="stat-total-spins" class="font-display font-bold text-2xl text-vault-accent mt-1">0</p>
             </div>
-            <div class="rounded-xl bg-vault-card border border-vault-border px-4 py-3 cursor-pointer hover:border-vault-accent/40 transition-colors" onclick="switchTab('wantlist')">
-                <span class="block text-[10px] uppercase tracking-wider text-vault-muted">Wantlist</span>
-                <span id="stat-wantlist-count" class="font-display font-bold text-lg text-white">0</span>
+            <div class="p-4 rounded-2xl bg-vault-card border border-vault-border">
+                <p class="text-[11px] uppercase tracking-wider text-vault-muted font-medium">Wantlist</p>
+                <p id="stat-total-wantlist" class="font-display font-bold text-2xl text-white mt-1">0</p>
             </div>
-            <div class="rounded-xl bg-vault-card border border-vault-border px-4 py-3 cursor-pointer hover:border-vault-accent/40 transition-colors" onclick="switchTab('stats')">
-                <span class="block text-[10px] uppercase tracking-wider text-vault-muted">Est. Value (Median)</span>
-                <span id="stat-est-value" class="font-display font-bold text-lg text-emerald-400">—</span>
+            <div class="p-4 rounded-2xl bg-vault-card border border-vault-border">
+                <p class="text-[11px] uppercase tracking-wider text-vault-muted font-medium">Est. Value (Median)</p>
+                <p id="stat-est-value" class="font-display font-bold text-2xl text-emerald-400 mt-1">—</p>
             </div>
-        </div>
+        </section>
 
         <!-- Empty State -->
-        <div id="empty-state" class="hidden rounded-2xl bg-vault-card border border-vault-border p-12 text-center">
-            <i data-lucide="disc-3" class="w-10 h-10 text-vault-muted mx-auto mb-3"></i>
-            <h3 class="font-display font-semibold text-base text-white">No records match your filters</h3>
-            <p class="text-xs text-vault-muted mt-1">Try clearing your search or resetting the filters.</p>
-            <button onclick="resetFilters()" class="mt-4 px-4 py-2 rounded-full bg-vault-accent text-black font-semibold text-xs">Reset Filters</button>
+        <div id="empty-state" class="hidden flex-col items-center justify-center py-20 text-center">
+            <div class="w-16 h-16 rounded-2xl bg-vault-card border border-vault-border flex items-center justify-center mb-4">
+                <i data-lucide="disc-3" class="w-8 h-8 text-vault-muted"></i>
+            </div>
+            <h3 class="font-display font-bold text-lg text-white">No records match</h3>
+            <p class="text-sm text-vault-muted mt-1 max-w-sm">Try clearing your search or filters, or sync your Discogs collection.</p>
+            <button onclick="resetFilters()" class="mt-4 px-4 py-2 rounded-xl bg-vault-card hover:bg-vault-hover border border-vault-border text-xs font-medium text-vault-accent">Reset Filters</button>
         </div>
 
-        <!-- VIEW 1: Cover Grid -->
-        <div id="view-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-x-5 gap-y-7"></div>
+        <!-- Collection / Wantlist Container -->
+        <section id="records-container"></section>
 
-        <!-- VIEW 2: Crate Flip Mode -->
-        <div id="view-crate" class="hidden flex-col items-center justify-center py-6 animate-fade-in">
-            <div id="crate-stage" class="relative w-full max-w-md aspect-square flex items-center justify-center mb-6"></div>
-            <div id="crate-info" class="text-center max-w-md mb-5"></div>
-            <div class="flex items-center gap-4">
-                <button onclick="crateStep(-1)" class="p-3 rounded-full bg-vault-card hover:bg-vault-hover border border-vault-border text-white transition-colors">
+        <!-- Crate Flip Mode Container -->
+        <section id="crate-container" class="hidden flex-col items-center py-6">
+            <div id="crate-stage" class="relative w-full max-w-md h-[420px] flex items-center justify-center"></div>
+            <div class="flex items-center gap-4 mt-6">
+                <button onclick="crateNav(-1)" class="p-3 rounded-full bg-vault-card hover:bg-vault-hover border border-vault-border text-white transition-all active:scale-95">
                     <i data-lucide="chevron-left" class="w-5 h-5"></i>
                 </button>
-                <span id="crate-counter" class="text-xs font-mono text-vault-muted min-w-[70px] text-center">1 / 1</span>
-                <button onclick="crateStep(1)" class="p-3 rounded-full bg-vault-card hover:bg-vault-hover border border-vault-border text-white transition-colors">
+                <span id="crate-counter" class="text-xs text-vault-muted font-medium min-w-[72px] text-center">1 / 1</span>
+                <button onclick="crateNav(1)" class="p-3 rounded-full bg-vault-card hover:bg-vault-hover border border-vault-border text-white transition-all active:scale-95">
                     <i data-lucide="chevron-right" class="w-5 h-5"></i>
                 </button>
             </div>
-        </div>
+        </section>
 
-        <!-- VIEW 3: Compact List -->
-        <div id="view-list" class="hidden rounded-2xl bg-vault-card border border-vault-border overflow-x-auto animate-fade-in">
-            <table class="w-full text-left text-sm">
-                <thead>
-                    <tr class="border-b border-vault-border text-[11px] uppercase tracking-wider text-vault-muted bg-vault-bg/60">
-                        <th class="py-3 pl-4 pr-2 w-14">Cover</th>
-                        <th class="py-3 px-3">Artist</th>
-                        <th class="py-3 px-3">Title</th>
-                        <th class="py-3 px-3 hidden md:table-cell">Label / Cat #</th>
-                        <th class="py-3 px-3 hidden lg:table-cell">Spins / Last Spun</th>
-                        <th class="py-3 px-3 w-20">Year</th>
-                        <th class="py-3 pl-3 pr-4 hidden sm:table-cell">Tags / Genre</th>
-                    </tr>
-                </thead>
-                <tbody id="list-tbody" class="divide-y divide-vault-border/60"></tbody>
-            </table>
-        </div>
-
-        <!-- VIEW 4: Stats Dashboard -->
-        <div id="view-stats" class="hidden space-y-6 animate-fade-in">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div class="rounded-2xl bg-vault-card border border-vault-border p-5 space-y-3">
-                    <div class="flex items-center justify-between">
-                        <h3 class="font-display font-semibold text-sm text-white">Estimated Collection Value</h3>
-                        <i data-lucide="pound-sterling" class="w-4 h-4 text-emerald-400"></i>
-                    </div>
-                    <div class="grid grid-cols-3 gap-2 text-center">
-                        <div class="rounded-lg bg-vault-bg p-2.5 border border-vault-border">
-                            <span class="block text-[10px] text-vault-muted uppercase">Min</span>
-                            <span id="val-min" class="font-display font-bold text-sm text-white">—</span>
+        <!-- Stats View -->
+        <section id="stats-view" class="hidden space-y-6 animate-fade-in">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="p-5 rounded-2xl bg-vault-card border border-vault-border">
+                    <h3 class="font-display font-bold text-base text-white mb-4 flex items-center gap-2">
+                        <i data-lucide="banknote" class="w-4 h-4 text-emerald-400"></i> Estimated Collection Value
+                    </h3>
+                    <div class="grid grid-cols-3 gap-3 text-center">
+                        <div class="p-3 rounded-xl bg-vault-bg border border-vault-border">
+                            <p class="text-[10px] uppercase tracking-wider text-vault-muted">Min</p>
+                            <p id="val-min" class="font-display font-bold text-lg text-zinc-200 mt-1">—</p>
                         </div>
-                        <div class="rounded-lg bg-vault-bg p-2.5 border border-emerald-500/40">
-                            <span class="block text-[10px] text-emerald-400 uppercase">Median</span>
-                            <span id="val-med" class="font-display font-bold text-sm text-emerald-400">—</span>
+                        <div class="p-3 rounded-xl bg-vault-bg border border-emerald-500/30">
+                            <p class="text-[10px] uppercase tracking-wider text-emerald-400">Median</p>
+                            <p id="val-med" class="font-display font-bold text-lg text-emerald-400 mt-1">—</p>
                         </div>
-                        <div class="rounded-lg bg-vault-bg p-2.5 border border-vault-border">
-                            <span class="block text-[10px] text-vault-muted uppercase">Max</span>
-                            <span id="val-max" class="font-display font-bold text-sm text-white">—</span>
+                        <div class="p-3 rounded-xl bg-vault-bg border border-vault-border">
+                            <p class="text-[10px] uppercase tracking-wider text-vault-muted">Max</p>
+                            <p id="val-max" class="font-display font-bold text-lg text-zinc-200 mt-1">—</p>
                         </div>
                     </div>
-                    <p id="val-note" class="text-[11px] text-vault-muted"></p>
+                    <p class="text-[11px] text-vault-muted mt-3">Pulled from Discogs marketplace stats when synced with a Personal Access Token.</p>
                 </div>
 
-                <div class="rounded-2xl bg-vault-card border border-vault-border p-5 space-y-3 md:col-span-2">
-                    <h3 class="font-display font-semibold text-sm text-white flex items-center gap-2">
-                        <i data-lucide="tags" class="w-4 h-4 text-vault-accent"></i> Tagged Records Snapshot
+                <div class="p-5 rounded-2xl bg-vault-card border border-vault-border">
+                    <h3 class="font-display font-bold text-base text-white mb-4 flex items-center gap-2">
+                        <i data-lucide="tag" class="w-4 h-4 text-vault-accent"></i> Tagged Records Snapshot
                     </h3>
-                    <div id="stats-tags" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5"></div>
+                    <div id="stats-tags-list" class="space-y-2.5 text-xs"></div>
                 </div>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div class="rounded-2xl bg-vault-card border border-vault-border p-5 space-y-3">
-                    <h3 class="font-display font-semibold text-sm text-white">By Decade</h3>
+                <div class="p-5 rounded-2xl bg-vault-card border border-vault-border">
+                    <h3 class="font-display font-bold text-base text-white mb-4">By Decade</h3>
                     <div id="stats-decades" class="space-y-2.5 text-xs"></div>
                 </div>
-                <div class="rounded-2xl bg-vault-card border border-vault-border p-5 space-y-3">
-                    <h3 class="font-display font-semibold text-sm text-white">By Format</h3>
+                <div class="p-5 rounded-2xl bg-vault-card border border-vault-border">
+                    <h3 class="font-display font-bold text-base text-white mb-4">By Format</h3>
                     <div id="stats-formats" class="space-y-2.5 text-xs"></div>
                 </div>
-                <div class="rounded-2xl bg-vault-card border border-vault-border p-5 space-y-3">
-                    <h3 class="font-display font-semibold text-sm text-white">Top Genres</h3>
+                <div class="p-5 rounded-2xl bg-vault-card border border-vault-border">
+                    <h3 class="font-display font-bold text-base text-white mb-4">Top Genres</h3>
                     <div id="stats-genres" class="space-y-2.5 text-xs"></div>
                 </div>
             </div>
-        </div>
+        </section>
     </main>
 
     <!-- Record Detail Modal -->
-    <div id="detail-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeDetailModal()">
-        <div class="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-vault-card border border-vault-border shadow-2xl animate-fade-in" onclick="event.stopPropagation()">
-            <button onclick="closeDetailModal()" class="absolute top-4 right-4 z-10 p-2 rounded-full bg-vault-bg/80 hover:bg-vault-hover border border-vault-border text-vault-muted hover:text-white">
+    <div id="detail-modal-backdrop" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeDetailModal()">
+        <div class="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl bg-vault-card border border-vault-border shadow-2xl p-6 animate-fade-in" onclick="event.stopPropagation()">
+            <button onclick="closeDetailModal()" class="absolute right-4 top-4 p-2 rounded-full bg-vault-bg/80 hover:bg-vault-hover border border-vault-border text-vault-muted hover:text-white transition-colors z-10">
                 <i data-lucide="x" class="w-4 h-4"></i>
             </button>
 
-            <div class="grid grid-cols-1 sm:grid-cols-5 gap-6 p-6">
-                <!-- Cover -->
-                <div class="sm:col-span-2 flex flex-col gap-3">
-                    <div class="aspect-square rounded-xl overflow-hidden bg-vault-bg border border-vault-border shadow-lg">
-                        <img id="modal-cover" src="" alt="Album Cover" class="w-full h-full object-cover">
+            <div class="flex flex-col sm:flex-row gap-6">
+                <div class="w-full sm:w-48 shrink-0">
+                    <div class="aspect-square rounded-2xl overflow-hidden bg-vault-bg border border-vault-border shadow-xl">
+                        <img id="modal-cover" src="" alt="" class="w-full h-full object-cover">
                     </div>
-                    <a id="modal-discogs-link" href="#" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-vault-bg hover:bg-vault-hover border border-vault-border text-xs font-medium text-vault-text transition-colors">
+                    <a id="modal-discogs-link" href="#" target="_blank" rel="noopener noreferrer" class="mt-3 w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-vault-bg hover:bg-vault-hover border border-vault-border text-xs font-medium text-vault-text transition-colors">
                         <i data-lucide="external-link" class="w-3.5 h-3.5 text-vault-accent"></i> Open on Discogs
                     </a>
                 </div>
 
-                <!-- Details -->
-                <div class="sm:col-span-3 space-y-4">
+                <div class="flex-1 min-w-0 space-y-4">
                     <div>
                         <p id="modal-artist" class="text-xs font-semibold uppercase tracking-wider text-vault-accent"></p>
-                        <h2 id="modal-title" class="font-display font-bold text-xl text-white mt-0.5 leading-snug"></h2>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-3 text-xs">
-                        <div class="rounded-lg bg-vault-bg/70 p-2.5 border border-vault-border">
-                            <span class="block text-[10px] text-vault-muted uppercase">Label / Cat #</span>
-                            <span id="modal-label" class="text-zinc-200 font-medium block truncate mt-0.5"></span>
-                        </div>
-                        <div class="rounded-lg bg-vault-bg/70 p-2.5 border border-vault-border">
-                            <span class="block text-[10px] text-vault-muted uppercase">Year / Format</span>
-                            <span id="modal-year-format" class="text-zinc-200 font-medium block truncate mt-0.5"></span>
-                        </div>
-                    </div>
-
-                    <!-- Discogs Notes -->
-                    <div id="modal-notes-wrap" class="hidden pt-2 border-t border-vault-border">
-                        <span class="block text-vault-muted uppercase tracking-wider text-[10px] mb-1">Discogs Notes</span>
-                        <p id="modal-notes" class="text-xs text-zinc-300 leading-relaxed bg-vault-bg/60 p-3 rounded-lg border border-vault-border"></p>
+                        <h2 id="modal-title" class="font-display font-bold text-2xl text-white mt-0.5 leading-tight"></h2>
+                        <p id="modal-meta" class="text-xs text-vault-muted mt-1.5"></p>
                     </div>
 
                     <!-- Listening Log -->
-                    <div class="pt-3 border-t border-vault-border flex items-center justify-between gap-3">
-                        <div class="text-xs">
-                            <span class="block text-vault-muted uppercase tracking-wider text-[10px]">Listening Log</span>
-                            <span id="modal-spin-stats" class="text-zinc-200 font-medium mt-0.5 block">0 spins • Last spun: Never</span>
+                    <div class="p-3.5 rounded-xl bg-vault-bg border border-vault-border flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <p class="text-[10px] uppercase tracking-wider text-vault-muted font-medium">Listening Log</p>
+                            <p id="modal-spin-info" class="text-xs text-white mt-0.5">0 spins • Last spun: Never</p>
                         </div>
-                        <button onclick="markCurrentRecordSpun()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-vault-accent/15 hover:bg-vault-accent hover:text-black border border-vault-accent/40 text-vault-accent font-semibold text-xs transition-all active:scale-95">
-                            <i data-lucide="disc-3" class="w-4 h-4"></i> Mark as Spun
+                        <button onclick="markAsSpun()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-vault-accent hover:bg-vault-accentHover text-black font-semibold text-xs transition-all active:scale-95">
+                            <i data-lucide="disc-3" class="w-3.5 h-3.5"></i> Mark as Spun
                         </button>
                     </div>
 
-                    <!-- Custom Tags & Condition Note -->
-                    <div class="pt-3 border-t border-vault-border space-y-2.5">
-                        <span class="block text-vault-muted uppercase tracking-wider text-[10px]">Custom Tags</span>
-                        <div id="modal-custom-tags" class="flex flex-wrap gap-1.5"></div>
-                        <div class="pt-1">
-                            <label class="block text-vault-muted uppercase tracking-wider text-[10px] mb-1">Condition / Pressing Note</label>
-                            <div class="flex gap-2">
-                                <input id="modal-condition-input" type="text" placeholder="e.g. NM, slight corner ding / Lent to Carl" class="flex-1 px-3 py-1.5 rounded-lg bg-vault-bg border border-vault-border text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-vault-accent">
-                                <button onclick="saveConditionNote()" class="px-3 py-1.5 rounded-lg bg-vault-bg hover:bg-vault-hover border border-vault-border text-xs font-medium text-vault-text">Save</button>
-                            </div>
+                    <!-- Custom Tags -->
+                    <div>
+                        <p class="text-[11px] uppercase tracking-wider text-vault-muted font-medium mb-2">Custom Tags</p>
+                        <div id="modal-tags" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+
+                    <!-- Pressing / Condition Note -->
+                    <div>
+                        <label for="modal-note-input" class="block text-[11px] uppercase tracking-wider text-vault-muted font-medium mb-1.5">Condition / Pressing Note</label>
+                        <div class="flex gap-2">
+                            <input id="modal-note-input" type="text" placeholder="e.g. NM, slight corner ding / Lent to..." class="flex-1 px-3 py-2 rounded-lg bg-vault-bg border border-vault-border text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-vault-accent">
+                            <button onclick="saveNote()" class="px-3.5 py-2 rounded-lg bg-vault-hover hover:bg-zinc-700 border border-vault-border text-xs font-medium text-white transition-colors">Save</button>
                         </div>
                     </div>
 
                     <!-- Tracklist -->
-                    <div class="pt-3 border-t border-vault-border space-y-2">
-                        <div class="flex items-center justify-between">
-                            <span class="block text-vault-muted uppercase tracking-wider text-[10px]">Tracklist</span>
-                            <span id="modal-tracklist-status" class="text-[10px] text-zinc-500"></span>
-                        </div>
-                        <div id="modal-tracklist" class="space-y-1 text-xs max-h-48 overflow-y-auto pr-1"></div>
+                    <div>
+                        <p class="text-[11px] uppercase tracking-wider text-vault-muted font-medium mb-2">Tracklist</p>
+                        <div id="modal-tracklist" class="max-h-48 overflow-y-auto rounded-xl bg-vault-bg border border-vault-border divide-y divide-vault-border/60 text-xs"></div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Randomizer Spinning Vinyl Modal -->
-    <div id="randomizer-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeRandomizer()">
-        <div class="w-full max-w-sm rounded-2xl bg-vault-card border border-vault-border p-8 text-center shadow-2xl space-y-5" onclick="event.stopPropagation()">
-            <div class="relative w-36 h-36 mx-auto rounded-full vinyl-disc animate-spin-slow flex items-center justify-center">
-                <div class="w-12 h-12 rounded-full bg-vault-accent flex items-center justify-center border-2 border-black/40">
-                    <div class="w-3.5 h-3.5 rounded-full bg-vault-bg"></div>
+    <!-- Randomizer ("What Should I Spin?") Modal -->
+    <div id="random-modal-backdrop" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeRandomizer()">
+        <div class="relative w-full max-w-sm rounded-3xl bg-vault-card border border-vault-border p-6 text-center shadow-2xl animate-fade-in" onclick="event.stopPropagation()">
+            <button onclick="closeRandomizer()" class="absolute right-4 top-4 p-1.5 rounded-full hover:bg-vault-hover text-vault-muted hover:text-white">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+            <p class="text-xs font-semibold uppercase tracking-wider text-vault-accent">Tonight's Spin</p>
+            <div class="relative w-44 h-44 mx-auto my-5 flex items-center justify-center">
+                <div id="random-vinyl" class="w-44 h-44 rounded-full vinyl-disc flex items-center justify-center animate-spin-slow">
+                    <img id="random-cover" src="" alt="" class="w-20 h-20 rounded-full object-cover border-2 border-vault-accent/60">
                 </div>
             </div>
-            <div>
-                <h3 class="font-display font-bold text-lg text-white">Digging through the crate...</h3>
-                <p id="randomizer-pick" class="text-xs text-vault-muted mt-1">Picking a record for your turntable</p>
+            <h3 id="random-title" class="font-display font-bold text-xl text-white leading-tight"></h3>
+            <p id="random-artist" class="text-sm text-vault-muted mt-1"></p>
+            <p id="random-meta" class="text-xs text-zinc-500 mt-1"></p>
+
+            <div class="grid grid-cols-2 gap-2.5 mt-5">
+                <button onclick="pickRandomRecord()" class="px-4 py-2.5 rounded-xl bg-vault-bg hover:bg-vault-hover border border-vault-border text-xs font-semibold text-white transition-colors">
+                    Spin Again
+                </button>
+                <button onclick="openRandomDetail()" class="px-4 py-2.5 rounded-xl bg-vault-accent hover:bg-vault-accentHover text-black text-xs font-semibold transition-colors">
+                    View Details
+                </button>
             </div>
         </div>
     </div>
 
-    <!-- Toast Container -->
-    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+    <!-- Subtle Toast -->
+    <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2 rounded-full bg-zinc-900 border border-vault-accent/40 text-xs text-white shadow-xl"></div>
 
     <script>
-        /* =====================================================================
-           STORAGE KEYS & STATE
-        ===================================================================== */
-        const STORAGE_KEY_COLLECTION = 'crate_digger_collection_v1';
-        const STORAGE_KEY_WANTLIST   = 'crate_digger_wantlist_v1';
-        const STORAGE_KEY_VALUE      = 'crate_digger_value_v1';
-        const STORAGE_KEY_TOKEN      = 'crate_digger_token_v1';
-        const STORAGE_KEY_USERNAME   = 'crate_digger_username_v1';
-        const STORAGE_KEY_SOURCE     = 'crate_digger_source_v1';
-        const STORAGE_KEY_META       = 'crate_digger_local_meta_v1';
-        const STORAGE_KEY_TRACKLISTS = 'crate_digger_tracklists_v1';
+        const STORAGE_KEY_COLLECTION = 'crate_digger_collection_v2';
+        const STORAGE_KEY_WANTLIST = 'crate_digger_wantlist_v2';
+        const STORAGE_KEY_VALUE = 'crate_digger_value_v2';
+        const STORAGE_KEY_USERNAME = 'crate_digger_username_v1';
+        const STORAGE_KEY_TOKEN = 'crate_digger_token_v1';
+        const STORAGE_KEY_USERMETA = 'crate_digger_usermeta_v2';
+        const STORAGE_KEY_TRACKS = 'crate_digger_tracks_v2';
 
-        const PRESET_TAGS = ['Signed', 'Limited / Colored', 'Blood Recs / Bad World', 'Needs Cleaning', 'Lent Out'];
-        const KNOWN_BANDS = new Set([
-            'pink floyd', 'system of a down', 'feeder', 'bombay bicycle club',
-            'radiohead', 'arctic monkeys', 'the beatles', 'fleetwood mac',
-            'nirvana', 'pearl jam', 'the cure', 'idles', 'fontaines d.c.'
-        ]);
+        const AVAILABLE_TAGS = [
+            'Signed',
+            'Limited / Colored',
+            'Blood Recs / Bad World',
+            'Needs Cleaning',
+            'Lent Out'
+        ];
 
-        let allRecords = [];
-        let wantlistRecords = [];
-        let filteredRecords = [];
-        let localMeta = {};
-        let tracklistCache = {};
-        let collectionValue = null;
-        let currentTab = 'collection';
-        let currentView = 'grid';
-        let crateIndex = 0;
-        let currentModalRecord = null;
+        const FALLBACK_COVER = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'%3E%3Crect width='300' height='300' fill='%2316161a'/%3E%3Ccircle cx='150' cy='150' r='105' fill='%230d0d0f' stroke='%2326262c' stroke-width='4'/%3E%3Ccircle cx='150' cy='150' r='36' fill='%23e5a00d'/%3E%3Ccircle cx='150' cy='150' r='9' fill='%230d0d0f'/%3E%3C/svg%3E";
 
-        /* =====================================================================
-           SVG COVER GENERATOR (For Demo & Fallback Artwork)
-        ===================================================================== */
-        function generateVinylCoverSVG(title, artist, c1, c2, accent) {
-            const safeTitle = String(title || '').replace(/[<>&"']/g, '').slice(0, 24);
-            const safeArtist = String(artist || '').replace(/[<>&"']/g, '').slice(0, 26);
-            const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
-                <defs>
-                    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-                        <stop offset="0%" stop-color="${c1}"/>
-                        <stop offset="100%" stop-color="${c2}"/>
-                    </linearGradient>
-                </defs>
-                <rect width="400" height="400" fill="url(#g)"/>
-                <circle cx="200" cy="175" r="108" fill="none" stroke="${accent}" stroke-opacity="0.22" stroke-width="2"/>
-                <circle cx="200" cy="175" r="78" fill="none" stroke="${accent}" stroke-opacity="0.35" stroke-width="2"/>
-                <circle cx="200" cy="175" r="42" fill="${accent}" fill-opacity="0.9"/>
-                <circle cx="200" cy="175" r="12" fill="${c2}"/>
-                <text x="28" y="328" fill="${accent}" font-family="Inter,sans-serif" font-size="16" font-weight="700" letter-spacing="2">${safeArtist}</text>
-                <text x="28" y="362" fill="#ffffff" font-family="Inter,sans-serif" font-size="24" font-weight="700">${safeTitle}</text>
-            </svg>`;
-            return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
-        }
-
-        /* =====================================================================
-           DEMO DATA
-        ===================================================================== */
-        const DEMO_RECORDS = [
-            { id: 'demo-1', artist: 'Pink Floyd', title: 'The Dark Side of the Moon', year: 1973, label: 'Harvest', catno: 'SHVL 804', format: 'Vinyl, LP, Album', genres: ['Rock'], styles: ['Psychedelic Rock', 'Prog Rock'], date_added: '2025-11-01', notes: 'Original gatefold with posters.', cover: generateVinylCoverSVG('Dark Side of the Moon', 'PINK FLOYD', '#09090b', '#1e1b4b', '#e5a00d'), url: 'https://www.discogs.com/master/10362' },
-            { id: 'demo-2', artist: 'Amy Winehouse', title: 'Back to Black', year: 2006, label: 'Island Records', catno: '1713041', format: 'Vinyl, LP, Album', genres: ['Funk / Soul', 'Pop'], styles: ['Soul', 'Neo Soul'], date_added: '2025-11-10', notes: 'Half-speed master.', cover: generateVinylCoverSVG('Back to Black', 'AMY WINEHOUSE', '#18181b', '#27272a', '#f4f4f5'), url: 'https://www.discogs.com/master/103249' },
-            { id: 'demo-3', artist: 'System of a Down', title: 'Toxicity', year: 2001, label: 'American Recordings', catno: 'COL 501534 1', format: 'Vinyl, LP, Album', genres: ['Rock'], styles: ['Nu Metal', 'Alternative Metal'], date_added: '2025-11-15', notes: '', cover: generateVinylCoverSVG('Toxicity', 'SYSTEM OF A DOWN', '#3f1d0b', '#18181b', '#f59e0b'), url: 'https://www.discogs.com/master/35626' },
-            { id: 'demo-4', artist: 'Sam Fender', title: 'Seventeen Going Under', year: 2021, label: 'Polydor', catno: '3568049', format: 'Vinyl, LP, Album', genres: ['Rock'], styles: ['Indie Rock'], date_added: '2025-12-01', notes: 'Indie store pressing.', cover: generateVinylCoverSVG('Seventeen Going Under', 'SAM FENDER', '#0f172a', '#334155', '#38bdf8'), url: 'https://www.discogs.com/master/2329597' },
-            { id: 'demo-5', artist: 'Little Simz', title: 'Sometimes I Might Be Introvert', year: 2021, label: 'Age 101 Music', catno: 'AGE101002LP', format: '2x Vinyl, LP, Album', genres: ['Hip Hop'], styles: ['UK Hip Hop'], date_added: '2025-12-10', notes: 'Yellow & red split vinyl.', cover: generateVinylCoverSVG('Sometimes I Might Be', 'LITTLE SIMZ', '#450a0a', '#18181b', '#fbbf24'), url: 'https://www.discogs.com/master/2285470' },
-            { id: 'demo-6', artist: 'Loyle Carner', title: 'hugo', year: 2022, label: 'EMI', catno: 'EMILP 2064', format: 'Vinyl, LP, Album', genres: ['Hip Hop'], styles: ['UK Hip Hop', 'Jazz Rap'], date_added: '2025-12-15', notes: '', cover: generateVinylCoverSVG('hugo', 'LOYLE CARNER', '#1c1917', '#44403c', '#f59e0b'), url: 'https://www.discogs.com/master/2828741' },
-            { id: 'demo-7', artist: 'Michael Kiwanuka', title: 'KIWANUKA', year: 2019, label: 'Polydor', catno: '0814141', format: '2x Vinyl, LP, Album', genres: ['Rock', 'Funk / Soul'], styles: ['Soul', 'Psychedelic'], date_added: '2025-12-20', notes: '', cover: generateVinylCoverSVG('KIWANUKA', 'MICHAEL KIWANUKA', '#3b2f0b', '#141414', '#eab308'), url: 'https://www.discogs.com/master/1629980' },
-            { id: 'demo-8', artist: 'Feeder', title: 'Echo Park', year: 2001, label: 'Echo', catno: 'ECHLP34', format: 'Vinyl, LP, Album', genres: ['Rock'], styles: ['Alternative Rock'], date_added: '2025-12-22', notes: '20th anniversary reissue.', cover: generateVinylCoverSVG('Echo Park', 'FEEDER', '#172554', '#09090b', '#93c5fd'), url: 'https://www.discogs.com/master/101797' },
-            { id: 'demo-9', artist: 'Bombay Bicycle Club', title: 'So Long, See You Tomorrow', year: 2014, label: 'Island Records', catno: '3760711', format: 'Vinyl, LP, Album', genres: ['Rock', 'Electronic'], styles: ['Indie Rock'], date_added: '2025-12-24', notes: '', cover: generateVinylCoverSVG('So Long See You', 'BOMBAY BICYCLE CLUB', '#042f2e', '#111827', '#2dd4bf'), url: 'https://www.discogs.com/master/649152' },
-            { id: 'demo-10', artist: 'Miles Davis', title: 'Kind of Blue', year: 1959, label: 'Columbia', catno: 'CL 1355', format: 'Vinyl, LP, Album', genres: ['Jazz'], styles: ['Modal'], date_added: '2025-12-28', notes: 'Mono pressing.', cover: generateVinylCoverSVG('Kind of Blue', 'MILES DAVIS', '#0f2027', '#203a43', '#60a5fa'), url: 'https://www.discogs.com/master/5460' }
+        const DEMO_COLLECTION = [
+            { id: 1001, artist: 'Pink Floyd', title: 'The Dark Side of the Moon', year: 1973, format: 'LP', label: 'Harvest', catno: 'SHVL 804', genre: 'Rock', added: '2025-01-10', cover: FALLBACK_COVER, tracks: [{ position: 'A1', title: 'Speak to Me', duration: '1:05' }, { position: 'A2', title: 'Breathe', duration: '2:49' }, { position: 'A4', title: 'Time', duration: '7:06' }, { position: 'B2', title: 'Money', duration: '6:22' }] },
+            { id: 1002, artist: 'Amy Winehouse', title: 'Back To Black', year: 2026, format: 'LP', label: 'Island Records', catno: 'BW-041', genre: 'Soul', added: '2026-08-14', cover: FALLBACK_COVER, tracks: [{ position: 'A1', title: 'Rehab', duration: '3:34' }, { position: 'A2', title: 'You Know I\'m No Good', duration: '4:17' }, { position: 'A5', title: 'Back to Black', duration: '4:01' }] },
+            { id: 1003, artist: 'System of a Down', title: 'Toxicity', year: 2001, format: 'LP', label: 'American', catno: '86059-1', genre: 'Rock', added: '2025-09-22', cover: FALLBACK_COVER, tracks: [{ position: 'A1', title: 'Prison Song', duration: '3:21' }, { position: 'A6', title: 'Chop Suey!', duration: '3:30' }, { position: 'B5', title: 'Toxicity', duration: '3:39' }] },
+            { id: 1004, artist: 'Sam Fender', title: 'Seventeen Going Under', year: 2021, format: 'LP', label: 'Polydor', catno: '3845121', genre: 'Indie', added: '2025-04-02', cover: FALLBACK_COVER, tracks: [{ position: 'A1', title: 'Seventeen Going Under', duration: '4:57' }, { position: 'A2', title: 'Getting Started', duration: '3:09' }] },
+            { id: 1005, artist: 'Little Simz', title: 'Sometimes I Might Be Introvert', year: 2021, format: '2xLP', label: 'Age 101', catno: 'AGE101003', genre: 'Hip Hop', added: '2025-06-18', cover: FALLBACK_COVER, tracks: [{ position: 'A1', title: 'Introvert', duration: '6:02' }, { position: 'A3', title: 'I Love You, I Hate You', duration: '4:16' }] },
+            { id: 1006, artist: 'Loyle Carner', title: 'hugo', year: 2022, format: 'LP', label: 'EMI', catno: 'EMILP2055', genre: 'Hip Hop', added: '2025-07-09', cover: FALLBACK_COVER, tracks: [{ position: 'A1', title: 'Hate', duration: '3:42' }, { position: 'A2', title: 'Nobody Knows (Ladas Road)', duration: '3:38' }] }
         ];
 
         const DEMO_WANTLIST = [
-            { id: 'want-1', artist: 'Frank Ocean', title: 'Blonde', year: 2016, label: 'Boys Don’t Cry', catno: 'BDC-001', format: '2x Vinyl, LP, Album', genres: ['Hip Hop', 'Funk / Soul'], styles: ['Neo Soul'], date_added: '2026-01-11', notes: 'Grail pressing.', cover: generateVinylCoverSVG('Blonde', 'FRANK OCEAN', '#0f172a', '#1e293b', '#4ade80'), url: 'https://www.discogs.com/master/1046042' },
-            { id: 'want-2', artist: 'Radiohead', title: 'In Rainbows', year: 2007, label: 'XL Recordings', catno: 'XLLP 324', format: 'Vinyl, LP, Album', genres: ['Rock', 'Electronic'], styles: ['Alternative Rock'], date_added: '2026-02-01', notes: 'Clean XL pressing.', cover: generateVinylCoverSVG('In Rainbows', 'RADIOHEAD', '#2b180a', '#18181b', '#fb923c'), url: 'https://www.discogs.com/master/21520' },
-            { id: 'want-3', artist: 'Khruangbin', title: 'Con Todo El Mundo', year: 2018, label: 'Dead Oceans', catno: 'DOC142', format: 'Vinyl, LP, Album', genres: ['Rock', 'Funk / Soul'], styles: ['Psychedelic Rock'], date_added: '2026-02-14', notes: '', cover: generateVinylCoverSVG('Con Todo El Mundo', 'KHRUANGBIN', '#3b1d14', '#1f1210', '#f59e0b'), url: 'https://www.discogs.com/master/1302287' }
+            { id: 2001, artist: 'Michael Kiwanuka', title: 'Kiwanuka', year: 2019, format: '2xLP', label: 'Polydor', catno: '0805116', genre: 'Soul', cover: FALLBACK_COVER },
+            { id: 2002, artist: 'Arcade Fire', title: 'The Suburbs', year: 2010, format: '2xLP', label: 'Mercury', catno: '2741840', genre: 'Indie', cover: FALLBACK_COVER }
         ];
 
-        const DEMO_TRACKLISTS = {
-            'demo-1': [
-                { position: 'A1', title: 'Speak to Me', duration: '1:05' },
-                { position: 'A2', title: 'Breathe (In the Air)', duration: '2:49' },
-                { position: 'A3', title: 'On the Run', duration: '3:45' },
-                { position: 'A4', title: 'Time', duration: '6:53' },
-                { position: 'A5', title: 'The Great Gig in the Sky', duration: '4:44' },
-                { position: 'B1', title: 'Money', duration: '6:22' },
-                { position: 'B2', title: 'Us and Them', duration: '7:49' },
-                { position: 'B3', title: 'Any Colour You Like', duration: '3:26' },
-                { position: 'B4', title: 'Brain Damage', duration: '3:46' },
-                { position: 'B5', title: 'Eclipse', duration: '2:12' }
-            ],
-            'demo-2': [
-                { position: 'A1', title: 'Rehab', duration: '3:34' },
-                { position: 'A2', title: "You Know I'm No Good", duration: '4:17' },
-                { position: 'A3', title: 'Me & Mr Jones', duration: '2:33' },
-                { position: 'A4', title: 'Back to Black', duration: '4:01' },
-                { position: 'B1', title: 'Love Is a Losing Game', duration: '2:35' },
-                { position: 'B2', title: 'Tears Dry on Their Own', duration: '3:06' }
-            ],
-            'demo-4': [
-                { position: 'A1', title: 'Seventeen Going Under', duration: '4:57' },
-                { position: 'A2', title: 'Getting Started', duration: '3:09' },
-                { position: 'A3', title: 'Aye', duration: '3:06' },
-                { position: 'B1', title: 'Spit of You', duration: '4:33' },
-                { position: 'B2', title: 'The Dying Light', duration: '3:57' }
-            ]
+        let state = {
+            tab: 'collection',
+            view: 'grid',
+            shelfOrder: false,
+            collection: [],
+            wantlist: [],
+            filtered: [],
+            crateIndex: 0,
+            userMeta: {},
+            trackCache: {},
+            value: null,
+            activeRecordId: null,
+            randomRecordId: null
         };
 
-        /* =====================================================================
-           INITIALIZATION & HELPERS
-        ===================================================================== */
-        window.addEventListener('DOMContentLoaded', () => {
-            loadCachedState();
-            lucide.createIcons();
-        });
+        function loadStorage() {
+            try {
+                state.userMeta = JSON.parse(localStorage.getItem(STORAGE_KEY_USERMETA) || '{}');
+                state.trackCache = JSON.parse(localStorage.getItem(STORAGE_KEY_TRACKS) || '{}');
+                state.value = JSON.parse(localStorage.getItem(STORAGE_KEY_VALUE) || 'null');
+                const savedUser = localStorage.getItem(STORAGE_KEY_USERNAME);
+                if (savedUser) document.getElementById('input-username').value = savedUser;
+                const savedToken = localStorage.getItem(STORAGE_KEY_TOKEN);
+                if (savedToken) document.getElementById('input-token').value = savedToken;
 
-        function loadCachedState() {
-            const savedUser = localStorage.getItem(STORAGE_KEY_USERNAME);
-            const savedToken = localStorage.getItem(STORAGE_KEY_TOKEN);
-            const savedSource = localStorage.getItem(STORAGE_KEY_SOURCE);
-            const savedData = localStorage.getItem(STORAGE_KEY_COLLECTION);
-            const savedWantlist = localStorage.getItem(STORAGE_KEY_WANTLIST);
-            const savedValue = localStorage.getItem(STORAGE_KEY_VALUE);
-            const savedMeta = localStorage.getItem(STORAGE_KEY_META);
-            const savedTracks = localStorage.getItem(STORAGE_KEY_TRACKLISTS);
+                const col = JSON.parse(localStorage.getItem(STORAGE_KEY_COLLECTION) || 'null');
+                const want = JSON.parse(localStorage.getItem(STORAGE_KEY_WANTLIST) || 'null');
 
-            if (savedUser) document.getElementById('input-username').value = savedUser;
-            if (savedToken) document.getElementById('input-token').value = savedToken;
-            if (savedMeta) { try { localMeta = JSON.parse(savedMeta); } catch (e) {} }
-            if (savedTracks) { try { tracklistCache = JSON.parse(savedTracks); } catch (e) {} }
-            if (savedWantlist) { try { wantlistRecords = JSON.parse(savedWantlist); } catch (e) {} }
-            if (savedValue) { try { collectionValue = JSON.parse(savedValue); } catch (e) {} }
-
-            if (savedData) {
-                try {
-                    allRecords = JSON.parse(savedData);
-                    updateConnectionBadge(savedSource || 'Cached');
-                    populateFilterDropdowns();
-                    applyFiltersAndRender();
-                    return;
-                } catch (e) {}
+                if (col && col.length) {
+                    state.collection = col;
+                    state.wantlist = want || [];
+                    updateConnectionBadge(savedUser || 'Synced');
+                } else {
+                    loadDemoMode(false);
+                }
+            } catch (e) {
+                loadDemoMode(false);
             }
-            loadDemoMode(false);
+        }
+
+        function loadDemoMode(notify = true) {
+            state.collection = DEMO_COLLECTION.map(r => ({ ...r }));
+            state.wantlist = DEMO_WANTLIST.map(r => ({ ...r }));
+            state.value = { minimum: '£185.00', median: '£290.50', maximum: '£460.00' };
+            updateConnectionBadge('Demo Mode');
+            populateFilterDropdowns();
+            updateSummaryMetrics();
+            applyFiltersAndRender();
+            if (notify) showToast('Loaded Demo Preview Vault');
+        }
+
+        function updateConnectionBadge(text) {
+            const badge = document.getElementById('connection-badge');
+            if (badge) badge.textContent = text;
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.remove('hidden');
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => t.classList.add('hidden'), 2400);
+        }
+
+        function toggleConnectDrawer(force) {
+            const el = document.getElementById('connect-drawer-backdrop');
+            if (typeof force === 'boolean') {
+                el.classList.toggle('hidden', !force);
+            } else {
+                el.classList.toggle('hidden');
+            }
+            lucide.createIcons();
         }
 
         function getMeta(id) {
-            return localMeta[String(id)] || { plays: 0, lastSpun: null, tags: [], conditionNote: '' };
-        }
-        function saveMeta() {
-            localStorage.setItem(STORAGE_KEY_META, JSON.stringify(localMeta));
-        }
-        function formatRelativeDate(iso) {
-            if (!iso) return 'Never';
-            const d = new Date(iso);
-            const diffDays = Math.floor((Date.now() - d.getTime()) / 86400000);
-            if (diffDays <= 0) return 'Today';
-            if (diffDays === 1) return 'Yesterday';
-            if (diffDays < 30) return `${diffDays}d ago`;
-            const months = Math.floor(diffDays / 30);
-            if (months < 12) return `${months}mo ago`;
-            return `${Math.floor(months / 12)}y ago`;
-        }
-        function getShelfSortKey(artist) {
-            const clean = (artist || '').trim();
-            const lower = clean.toLowerCase();
-            if (KNOWN_BANDS.has(lower)) return lower.replace(/^the\s+/, '');
-            const stripped = clean.replace(/^the\s+/i, '');
-            const parts = stripped.split(/\s+/);
-            if (parts.length === 2) return `${parts[1].toLowerCase()}, ${parts[0].toLowerCase()}`;
-            return stripped.toLowerCase();
-        }
-        function updateConnectionBadge(text) {
-            document.getElementById('connection-badge').textContent = text;
-        }
-        function toggleConnectDrawer(force) {
-            const el = document.getElementById('connect-drawer-backdrop');
-            if (typeof force === 'boolean') el.classList.toggle('hidden', !force);
-            else el.classList.toggle('hidden');
-        }
-        function showToast(msg, type = 'info') {
-            const container = document.getElementById('toast-container');
-            const div = document.createElement('div');
-            const color = type === 'success' ? 'border-emerald-500/50 text-emerald-300' : type === 'error' ? 'border-red-500/50 text-red-300' : 'border-vault-accent/50 text-vault-accent';
-            div.className = `pointer-events-auto px-4 py-2.5 rounded-xl bg-vault-card border ${color} text-xs font-medium shadow-xl animate-fade-in`;
-            div.textContent = msg;
-            container.appendChild(div);
-            setTimeout(() => div.remove(), 3500);
+            if (!state.userMeta[id]) {
+                state.userMeta[id] = { spins: 0, lastSpun: null, tags: [], note: '' };
+            }
+            return state.userMeta[id];
         }
 
-        /* =====================================================================
-           TABS & VIEW MODES
-        ===================================================================== */
+        function saveMeta() {
+            localStorage.setItem(STORAGE_KEY_USERMETA, JSON.stringify(state.userMeta));
+        }
+
+        function formatRelativeTime(iso) {
+            if (!iso) return 'Never spun';
+            const diff = Date.now() - new Date(iso).getTime();
+            const mins = Math.floor(diff / 60000);
+            if (mins < 2) return 'Just now';
+            if (mins < 60) return `${mins}m ago`;
+            const hrs = Math.floor(mins / 60);
+            if (hrs < 24) return `${hrs}h ago`;
+            const days = Math.floor(hrs / 24);
+            return `${days}d ago`;
+        }
+
+        function getShelfSortKey(artist) {
+            if (!artist) return '';
+            const clean = artist.replace(/\s*\(\d+\)\s*$/, '').trim();
+            const lower = clean.toLowerCase();
+            if (lower.startsWith('the ')) return clean.slice(4);
+            const words = clean.split(/\s+/);
+            const bandWords = ['band', 'club', 'system', 'floyd', 'fire', 'kids', 'crows', 'sons', 'fender', 'sabbath'];
+            if (words.length === 2 && !bandWords.some(w => lower.includes(w))) {
+                return `${words[1]} ${words[0]}`;
+            }
+            return clean;
+        }
+
         function switchTab(tab) {
-            currentTab = tab;
+            state.tab = tab;
             ['collection', 'wantlist', 'stats'].forEach(t => {
-                const dBtn = document.getElementById(`tab-${t}`);
-                const mBtn = document.getElementById(`mtab-${t}`);
+                const dt = document.getElementById(`tab-${t}`);
+                const mt = document.getElementById(`mtab-${t}`);
                 const active = t === tab;
-                if (dBtn) dBtn.className = active ? 'px-4 py-1.5 rounded-full transition-all bg-vault-accent text-black font-semibold' : 'px-4 py-1.5 rounded-full transition-all text-vault-muted hover:text-white';
-                if (mBtn) mBtn.className = active ? 'flex-1 py-1.5 rounded-full text-xs font-semibold bg-vault-accent text-black transition-all' : 'flex-1 py-1.5 rounded-full text-xs font-medium text-vault-muted bg-vault-card border border-vault-border transition-all';
+                if (dt) {
+                    dt.className = active
+                        ? 'px-4 py-1.5 rounded-full transition-all bg-vault-accent text-black font-semibold'
+                        : 'px-4 py-1.5 rounded-full transition-all text-vault-muted hover:text-white';
+                }
+                if (mt) {
+                    mt.className = active
+                        ? 'flex-1 py-1.5 rounded-full text-xs font-semibold bg-vault-accent text-black transition-all'
+                        : 'flex-1 py-1.5 rounded-full text-xs font-medium text-vault-muted bg-vault-card border border-vault-border transition-all';
+                }
             });
-            document.getElementById('toolbar-section').classList.toggle('hidden', tab === 'stats');
-            document.getElementById('view-stats').classList.toggle('hidden', tab !== 'stats');
+
+            const toolbar = document.getElementById('toolbar-section');
+            const statsView = document.getElementById('stats-view');
+            const recordsContainer = document.getElementById('records-container');
+            const crateContainer = document.getElementById('crate-container');
+            const emptyState = document.getElementById('empty-state');
+
             if (tab === 'stats') {
-                document.getElementById('view-grid').classList.add('hidden');
-                document.getElementById('view-crate').classList.add('hidden');
-                document.getElementById('view-list').classList.add('hidden');
-                document.getElementById('empty-state').classList.add('hidden');
-                renderStatsDashboard();
+                toolbar.classList.add('hidden');
+                recordsContainer.classList.add('hidden');
+                crateContainer.classList.add('hidden');
+                emptyState.classList.add('hidden');
+                statsView.classList.remove('hidden');
+                renderStats();
             } else {
+                toolbar.classList.remove('hidden');
+                statsView.classList.add('hidden');
                 populateFilterDropdowns();
                 applyFiltersAndRender();
             }
+            lucide.createIcons();
         }
 
         function setView(view) {
-            currentView = view;
+            state.view = view;
             ['grid', 'crate', 'list'].forEach(v => {
                 const btn = document.getElementById(`btn-view-${v}`);
+                if (!btn) return;
                 btn.className = v === view
                     ? 'px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 bg-vault-accent text-black'
                     : 'px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 text-vault-muted hover:text-white';
             });
-            renderActiveView();
+            applyFiltersAndRender();
         }
 
         function toggleShelfOrder() {
-            const sortEl = document.getElementById('sort-select');
-            sortEl.value = sortEl.value === 'shelf-order' ? 'artist-asc' : 'shelf-order';
-            applyFiltersAndRender();
-        }
-
-        /* =====================================================================
-           DISCOGS API SYNC, CSV IMPORT & DEMO
-        ===================================================================== */
-        async function syncFromDiscogs() {
-            const username = document.getElementById('input-username').value.trim();
-            const token = document.getElementById('input-token').value.trim();
-            const status = document.getElementById('sync-status');
-            if (!username) { showToast('Enter a Discogs username.', 'error'); return; }
-
-            localStorage.setItem(STORAGE_KEY_USERNAME, username);
-            if (token) localStorage.setItem(STORAGE_KEY_TOKEN, token);
-
-            const headers = { 'Accept': 'application/json' };
-            if (token) headers['Authorization'] = `Discogs token=${token}`;
-
-            status.textContent = `Fetching collection for @${username}...`;
-            try {
-                let page = 1, pages = 1, collected = [];
-                while (page <= pages && page <= 10) {
-                    const res = await fetch(`https://api.discogs.com/users/${encodeURIComponent(username)}/collection/folders/0/releases?per_page=100&page=${page}`, { headers });
-                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                    const data = await res.json();
-                    pages = data.pagination?.pages || 1;
-                    (data.releases || []).forEach(item => {
-                        const info = item.basic_information || {};
-                        const artistStr = (info.artists || []).map(a => a.name.replace(/\s*\(\d+\)$/, '')).join(', ') || 'Unknown Artist';
-                        const labelObj = (info.labels || [])[0] || {};
-                        const fmtStr = (info.formats || []).map(f => `${f.qty > 1 ? f.qty + 'x ' : ''}${f.name}`).join(' / ') || 'Vinyl';
-                        const fallback = generateVinylCoverSVG(info.title || 'Untitled', artistStr, '#18181b', '#27272a', '#e5a00d');
-                        collected.push({
-                            id: String(item.instance_id || item.id),
-                            release_id: info.id || item.id,
-                            artist: artistStr,
-                            title: info.title || 'Untitled',
-                            year: info.year || 0,
-                            label: labelObj.name || '—',
-                            catno: labelObj.catno || '—',
-                            format: fmtStr,
-                            genres: info.genres || [],
-                            styles: info.styles || [],
-                            date_added: item.date_added || '',
-                            notes: '',
-                            cover: info.cover_image && !info.cover_image.endsWith('.gif') ? info.cover_image : fallback,
-                            url: `https://www.discogs.com/release/${info.id || item.id}`
-                        });
-                    });
-                    page++;
+            state.shelfOrder = !state.shelfOrder;
+            const btn = document.getElementById('btn-shelf-order');
+            if (state.shelfOrder) {
+                btn.className = 'w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg bg-vault-accent text-black font-semibold text-xs transition-colors';
+                document.getElementById('sort-select').value = 'shelf-order';
+            } else {
+                btn.className = 'w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg bg-vault-card hover:bg-vault-hover border border-vault-border text-xs text-vault-text transition-colors';
+                if (document.getElementById('sort-select').value === 'shelf-order') {
+                    document.getElementById('sort-select').value = 'artist-asc';
                 }
-                allRecords = collected;
-                localStorage.setItem(STORAGE_KEY_COLLECTION, JSON.stringify(allRecords));
-                localStorage.setItem(STORAGE_KEY_SOURCE, `@${username}`);
-
-                // Wantlist
-                status.textContent = 'Syncing wantlist...';
-                try {
-                    const wRes = await fetch(`https://api.discogs.com/users/${encodeURIComponent(username)}/wants?per_page=100`, { headers });
-                    if (wRes.ok) {
-                        const wData = await wRes.json();
-                        wantlistRecords = (wData.wants || []).map(item => {
-                            const info = item.basic_information || {};
-                            const artistStr = (info.artists || []).map(a => a.name.replace(/\s*\(\d+\)$/, '')).join(', ') || 'Unknown Artist';
-                            const labelObj = (info.labels || [])[0] || {};
-                            const fmtStr = (info.formats || []).map(f => `${f.qty > 1 ? f.qty + 'x ' : ''}${f.name}`).join(' / ') || 'Vinyl';
-                            const fallback = generateVinylCoverSVG(info.title || 'Untitled', artistStr, '#18181b', '#27272a', '#e5a00d');
-                            return {
-                                id: `want-${item.id}`,
-                                release_id: info.id || item.id,
-                                artist: artistStr,
-                                title: info.title || 'Untitled',
-                                year: info.year || 0,
-                                label: labelObj.name || '—',
-                                catno: labelObj.catno || '—',
-                                format: fmtStr,
-                                genres: info.genres || [],
-                                styles: info.styles || [],
-                                date_added: item.date_added || '',
-                                notes: item.notes || '',
-                                cover: info.cover_image && !info.cover_image.endsWith('.gif') ? info.cover_image : fallback,
-                                url: `https://www.discogs.com/release/${info.id || item.id}`
-                            };
-                        });
-                        localStorage.setItem(STORAGE_KEY_WANTLIST, JSON.stringify(wantlistRecords));
-                    }
-                } catch (e) {}
-
-                // Value (token required)
-                if (token) {
-                    status.textContent = 'Fetching collection value...';
-                    try {
-                        const vRes = await fetch(`https://api.discogs.com/users/${encodeURIComponent(username)}/collection/value`, { headers });
-                        if (vRes.ok) {
-                            collectionValue = await vRes.json();
-                            localStorage.setItem(STORAGE_KEY_VALUE, JSON.stringify(collectionValue));
-                        }
-                    } catch (e) {}
-                }
-
-                status.textContent = '';
-                updateConnectionBadge(`@${username}`);
-                populateFilterDropdowns();
-                applyFiltersAndRender();
-                showToast(`Synced ${allRecords.length} records & ${wantlistRecords.length} wants!`, 'success');
-                toggleConnectDrawer(false);
-            } catch (err) {
-                status.textContent = `Sync failed (${err.message}). Check username or token.`;
-                showToast('Could not sync from Discogs.', 'error');
             }
-        }
-
-        function handleCSVImport(evt) {
-            const file = evt.target.files?.[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = e => {
-                const lines = String(e.target.result || '').split(/\r?\n/).filter(Boolean);
-                if (lines.length < 2) return;
-                const parseLine = line => {
-                    const res = []; let cur = '', inQ = false;
-                    for (let i = 0; i < line.length; i++) {
-                        const ch = line[i];
-                        if (ch === '"') inQ = !inQ;
-                        else if (ch === ',' && !inQ) { res.push(cur); cur = ''; }
-                        else cur += ch;
-                    }
-                    res.push(cur);
-                    return res.map(s => s.trim());
-                };
-                const headers = parseLine(lines[0]).map(h => h.toLowerCase());
-                const idx = name => headers.findIndex(h => h.includes(name));
-                const iArtist = idx('artist'), iTitle = idx('title'), iLabel = idx('label'), iCat = idx('catalog'), iFmt = idx('format'), iYear = idx('released'), iId = idx('release_id');
-
-                allRecords = lines.slice(1).map((line, n) => {
-                    const cols = parseLine(line);
-                    const artist = cols[iArtist] || 'Unknown Artist';
-                    const title = cols[iTitle] || 'Untitled';
-                    const rid = iId >= 0 ? cols[iId] : '';
-                    return {
-                        id: rid || `csv-${n}`,
-                        release_id: rid || null,
-                        artist, title,
-                        label: cols[iLabel] || '—',
-                        catno: cols[iCat] || '—',
-                        format: cols[iFmt] || 'Vinyl',
-                        year: parseInt(cols[iYear], 10) || 0,
-                        genres: [], styles: [], date_added: '', notes: '',
-                        cover: generateVinylCoverSVG(title, artist, '#18181b', '#27272a', '#e5a00d'),
-                        url: rid ? `https://www.discogs.com/release/${rid}` : '#'
-                    };
-                });
-                localStorage.setItem(STORAGE_KEY_COLLECTION, JSON.stringify(allRecords));
-                localStorage.setItem(STORAGE_KEY_SOURCE, 'CSV Import');
-                updateConnectionBadge('CSV Import');
-                populateFilterDropdowns();
-                applyFiltersAndRender();
-                toggleConnectDrawer(false);
-                showToast(`Imported ${allRecords.length} records from CSV.`, 'success');
-            };
-            reader.readAsText(file);
-        }
-
-        function loadDemoMode(notify = true) {
-            allRecords = [...DEMO_RECORDS];
-            wantlistRecords = [...DEMO_WANTLIST];
-            collectionValue = { minimum: '£215.00', median: '£360.00', maximum: '£640.00', isDemo: true };
-            updateConnectionBadge('Demo Mode');
-            populateFilterDropdowns();
             applyFiltersAndRender();
-            if (notify) showToast('Loaded Demo Preview vault & wantlist.', 'info');
         }
 
-        function clearCache() {
-            [STORAGE_KEY_COLLECTION, STORAGE_KEY_WANTLIST, STORAGE_KEY_VALUE, STORAGE_KEY_TOKEN, STORAGE_KEY_SOURCE].forEach(k => localStorage.removeItem(k));
-            document.getElementById('input-token').value = '';
-            loadDemoMode(false);
-            showToast('Local cache & token cleared.', 'info');
+        function getActiveSource() {
+            return state.tab === 'wantlist' ? state.wantlist : state.collection;
         }
 
-        /* =====================================================================
-           FILTERING & SORTING
-        ===================================================================== */
         function populateFilterDropdowns() {
-            const source = currentTab === 'wantlist' ? wantlistRecords : allRecords;
-            const genres = new Set(), formats = new Set();
-            source.forEach(r => {
-                (r.genres || []).forEach(g => genres.add(g));
-                if (r.format) formats.add(r.format.split(',')[0].trim());
-            });
-            const fill = (id, label, items) => {
-                const el = document.getElementById(id);
-                const prev = el.value;
-                el.innerHTML = `<option value="">${label}</option>` + items.map(i => `<option value="${i}">${i}</option>`).join('');
-                if (items.includes(prev)) el.value = prev;
-            };
-            fill('filter-genre', 'All Genres', [...genres].sort());
-            fill('filter-format', 'All Formats', [...formats].sort());
+            const items = getActiveSource();
+            const genres = [...new Set(items.map(r => r.genre).filter(Boolean))].sort();
+            const formats = [...new Set(items.map(r => r.format).filter(Boolean))].sort();
+
+            const gSel = document.getElementById('filter-genre');
+            const fSel = document.getElementById('filter-format');
+            const prevG = gSel.value;
+            const prevF = fSel.value;
+
+            gSel.innerHTML = '<option value="">All Genres</option>' + genres.map(g => `<option value="${g}">${g}</option>`).join('');
+            fSel.innerHTML = '<option value="">All Formats</option>' + formats.map(f => `<option value="${f}">${f}</option>`).join('');
+            if (genres.includes(prevG)) gSel.value = prevG;
+            if (formats.includes(prevF)) fSel.value = prevF;
         }
 
         function resetFilters() {
@@ -918,334 +696,509 @@
             document.getElementById('filter-format').value = '';
             document.getElementById('filter-tag').value = '';
             document.getElementById('sort-select').value = 'artist-asc';
+            state.shelfOrder = false;
+            document.getElementById('btn-shelf-order').className = 'w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg bg-vault-card hover:bg-vault-hover border border-vault-border text-xs text-vault-text transition-colors';
             applyFiltersAndRender();
         }
 
-        function updateSummaryBar() {
-            const totalSpins = allRecords.reduce((s, r) => s + (getMeta(r.id).plays || 0), 0);
-            document.getElementById('stat-total-records').textContent = allRecords.length;
-            document.getElementById('stat-total-spins').textContent = totalSpins;
-            document.getElementById('stat-wantlist-count').textContent = wantlistRecords.length;
-            document.getElementById('stat-est-value').textContent = collectionValue?.median || '—';
-        }
-
         function applyFiltersAndRender() {
-            updateSummaryBar();
-            if (currentTab === 'stats') { renderStatsDashboard(); return; }
-
-            const source = currentTab === 'wantlist' ? wantlistRecords : allRecords;
+            if (state.tab === 'stats') return;
             const q = document.getElementById('search-input').value.trim().toLowerCase();
+            document.getElementById('btn-clear-search').classList.toggle('hidden', !q);
+
             const genre = document.getElementById('filter-genre').value;
             const format = document.getElementById('filter-format').value;
             const tag = document.getElementById('filter-tag').value;
             const sort = document.getElementById('sort-select').value;
 
-            const shelfBtn = document.getElementById('btn-shelf-order');
-            if (sort === 'shelf-order') shelfBtn.classList.add('border-vault-accent', 'text-vault-accent', 'bg-vault-accent/10');
-            else shelfBtn.classList.remove('border-vault-accent', 'text-vault-accent', 'bg-vault-accent/10');
-
-            document.getElementById('btn-clear-search').classList.toggle('hidden', !q);
-            document.getElementById('btn-reset-filters').classList.toggle('hidden', !(q || genre || format || tag));
-
-            filteredRecords = source.filter(r => {
-                const m = getMeta(r.id);
+            let list = getActiveSource().filter(r => {
+                const meta = getMeta(r.id);
+                if (genre && r.genre !== genre) return false;
+                if (format && r.format !== format) return false;
+                if (tag && !(meta.tags || []).includes(tag)) return false;
                 if (q) {
-                    const hay = `${r.artist} ${r.title} ${r.label} ${r.catno} ${m.conditionNote || ''} ${(m.tags || []).join(' ')}`.toLowerCase();
+                    const hay = `${r.artist} ${r.title} ${r.label} ${r.catno} ${r.genre} ${(meta.tags || []).join(' ')} ${meta.note || ''}`.toLowerCase();
                     if (!hay.includes(q)) return false;
                 }
-                if (genre && !(r.genres || []).includes(genre)) return false;
-                if (format && !(r.format || '').startsWith(format)) return false;
-                if (tag && !(m.tags || []).includes(tag)) return false;
                 return true;
             });
 
-            filteredRecords.sort((a, b) => {
-                const ma = getMeta(a.id), mb = getMeta(b.id);
-                switch (sort) {
-                    case 'shelf-order': {
-                        const ka = getShelfSortKey(a.artist), kb = getShelfSortKey(b.artist);
-                        if (ka !== kb) return ka.localeCompare(kb);
-                        return (a.year || 9999) - (b.year || 9999);
-                    }
-                    case 'artist-asc': return a.artist.localeCompare(b.artist);
-                    case 'year-desc': return (b.year || 0) - (a.year || 0);
-                    case 'year-asc': return (a.year || 9999) - (b.year || 9999);
-                    case 'plays-desc': return (mb.plays || 0) - (ma.plays || 0);
-                    case 'lastspun-asc': return (ma.lastSpun || '').localeCompare(mb.lastSpun || '');
-                    case 'lastspun-desc': return (mb.lastSpun || '').localeCompare(ma.lastSpun || '');
-                    default: return 0;
+            list.sort((a, b) => {
+                const ma = getMeta(a.id);
+                const mb = getMeta(b.id);
+                if (sort === 'shelf-order') {
+                    const ka = getShelfSortKey(a.artist).toLowerCase();
+                    const kb = getShelfSortKey(b.artist).toLowerCase();
+                    if (ka !== kb) return ka.localeCompare(kb);
+                    return (a.year || 0) - (b.year || 0);
                 }
+                if (sort === 'artist-asc') return a.artist.localeCompare(b.artist) || a.title.localeCompare(b.title);
+                if (sort === 'year-desc') return (b.year || 0) - (a.year || 0);
+                if (sort === 'year-asc') return (a.year || 0) - (b.year || 0);
+                if (sort === 'added-desc') return (b.added || '').localeCompare(a.added || '');
+                if (sort === 'spins-desc') return (mb.spins || 0) - (ma.spins || 0);
+                if (sort === 'spins-asc') return (ma.spins || 0) - (mb.spins || 0);
+                if (sort === 'last-spun-desc') return (mb.lastSpun || '').localeCompare(ma.lastSpun || '');
+                return 0;
             });
 
-            document.getElementById('record-count').textContent = `${filteredRecords.length} record${filteredRecords.length === 1 ? '' : 's'}`;
-            crateIndex = 0;
-            renderActiveView();
+            state.filtered = list;
+            document.getElementById('record-count').textContent = `${list.length} record${list.length === 1 ? '' : 's'}`;
+
+            const emptyState = document.getElementById('empty-state');
+            const recordsContainer = document.getElementById('records-container');
+            const crateContainer = document.getElementById('crate-container');
+
+            if (!list.length) {
+                emptyState.classList.remove('hidden');
+                emptyState.classList.add('flex');
+                recordsContainer.classList.add('hidden');
+                crateContainer.classList.add('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+            emptyState.classList.remove('flex');
+
+            if (state.view === 'crate') {
+                recordsContainer.classList.add('hidden');
+                crateContainer.classList.remove('hidden');
+                crateContainer.classList.add('flex');
+                state.crateIndex = Math.min(state.crateIndex, list.length - 1);
+                renderCrate();
+            } else {
+                crateContainer.classList.add('hidden');
+                crateContainer.classList.remove('flex');
+                recordsContainer.classList.remove('hidden');
+                if (state.view === 'list') renderList(list);
+                else renderGrid(list, sort === 'shelf-order');
+            }
+            lucide.createIcons();
         }
 
-        /* =====================================================================
-           RENDERING VIEWS
-        ===================================================================== */
-        function renderActiveView() {
-            const empty = filteredRecords.length === 0;
-            document.getElementById('empty-state').classList.toggle('hidden', !empty);
-            document.getElementById('view-grid').classList.toggle('hidden', empty || currentView !== 'grid');
-            document.getElementById('view-crate').classList.toggle('hidden', empty || currentView !== 'crate');
-            document.getElementById('view-crate').classList.toggle('flex', !empty && currentView === 'crate');
-            document.getElementById('view-list').classList.toggle('hidden', empty || currentView !== 'list');
-
-            if (empty) return;
-            if (currentView === 'grid') renderGrid();
-            else if (currentView === 'crate') renderCrate();
-            else renderList();
-        }
-
-        function renderGrid() {
-            const grid = document.getElementById('view-grid');
-            const isShelf = document.getElementById('sort-select').value === 'shelf-order';
+        function renderGrid(list, showShelfDividers) {
+            const container = document.getElementById('records-container');
+            let html = '<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5">';
             let lastLetter = '';
-            grid.innerHTML = filteredRecords.map(r => {
-                const m = getMeta(r.id);
-                const letter = getShelfSortKey(r.artist).charAt(0).toUpperCase();
-                let divider = '';
-                if (isShelf && letter && letter !== lastLetter) {
-                    lastLetter = letter;
-                    divider = `<div class="col-span-full flex items-center gap-3 pt-2 pb-1">
-                        <span class="px-2.5 py-0.5 rounded-md bg-vault-accent text-black font-display font-bold text-xs">${letter}</span>
-                        <div class="h-px flex-1 bg-vault-border"></div>
-                    </div>`;
+
+            list.forEach(r => {
+                const meta = getMeta(r.id);
+                if (showShelfDividers) {
+                    const letter = (getShelfSortKey(r.artist)[0] || '#').toUpperCase();
+                    if (letter !== lastLetter) {
+                        lastLetter = letter;
+                        html += `<div class="col-span-full pt-4 pb-1 border-b border-vault-border flex items-center gap-2"><span class="font-display font-bold text-lg text-vault-accent">${letter}</span><span class="text-[10px] uppercase tracking-widest text-vault-muted">Shelf Section</span></div>`;
+                    }
                 }
-                const tagPills = (m.tags || []).slice(0, 2).map(t => `<span class="px-1.5 py-0.5 rounded bg-vault-card border border-vault-border text-[9px] text-vault-accent truncate max-w-[90px]">${t}</span>`).join('');
-                return `${divider}
-                <article class="record-card group cursor-pointer flex flex-col" onclick="openDetailModal('${r.id}')">
-                    <div class="relative aspect-square mb-3">
-                        <div class="vinyl-peek absolute inset-y-2 right-0 w-[92%] rounded-full vinyl-disc flex items-center justify-center z-0 pointer-events-none">
-                            <div class="w-1/3 h-1/3 rounded-full bg-vault-accent flex items-center justify-center border border-black/30">
-                                <div class="w-2.5 h-2.5 rounded-full bg-vault-bg"></div>
+                const firstTag = (meta.tags && meta.tags.length) ? `<span class="inline-block mt-1.5 px-2 py-0.5 rounded-md bg-vault-accent/15 border border-vault-accent/30 text-[10px] text-vault-accent truncate max-w-full">${meta.tags[0]}</span>` : '';
+                html += `
+                    <article class="record-card group cursor-pointer" onclick="openDetailModal(${r.id})">
+                        <div class="relative aspect-square mb-2.5">
+                            <div class="vinyl-peek absolute inset-y-2 right-2 w-[88%] h-[88%] rounded-full vinyl-disc"></div>
+                            <div class="sleeve-wrap relative w-full h-full rounded-2xl overflow-hidden bg-vault-card border border-vault-border shadow-lg">
+                                <img src="${r.cover || FALLBACK_COVER}" onerror="this.src='${FALLBACK_COVER}'" alt="${r.title}" loading="lazy" class="w-full h-full object-cover">
                             </div>
                         </div>
-                        <div class="sleeve-wrap relative z-10 w-full h-full rounded-xl overflow-hidden bg-vault-card border border-vault-border shadow-md">
-                            <img src="${r.cover}" alt="${r.title}" loading="lazy" class="w-full h-full object-cover">
-                            ${m.plays > 0 ? `<span class="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded bg-black/75 text-[10px] text-vault-accent font-medium">${m.plays} spin${m.plays === 1 ? '' : 's'}</span>` : ''}
+                        <div class="min-w-0 px-0.5">
+                            <h3 class="font-semibold text-sm text-white truncate group-hover:text-vault-accent transition-colors">${r.title}</h3>
+                            <p class="text-xs text-vault-muted truncate mt-0.5">${r.artist}</p>
+                            <div class="flex items-center justify-between text-[11px] text-zinc-500 mt-1">
+                                <span>${r.year || '—'}</span>
+                                <span>${meta.spins ? `${meta.spins} spin${meta.spins === 1 ? '' : 's'}` : 'Never spun'}</span>
+                            </div>
+                            ${firstTag}
                         </div>
-                    </div>
-                    <div class="px-0.5 space-y-0.5">
-                        <h3 class="font-medium text-sm text-white truncate group-hover:text-vault-accent transition-colors">${r.title}</h3>
-                        <p class="text-xs text-vault-muted truncate">${r.artist}</p>
-                        <div class="flex items-center justify-between text-[11px] text-zinc-500">
-                            <span>${r.year || '—'}</span>
-                            <span class="truncate">${m.lastSpun ? 'Spun ' + formatRelativeDate(m.lastSpun) : 'Never spun'}</span>
-                        </div>
-                        ${tagPills ? `<div class="flex flex-wrap gap-1 pt-1">${tagPills}</div>` : ''}
-                    </div>
-                </article>`;
+                    </article>
+                `;
+            });
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        function renderList(list) {
+            const container = document.getElementById('records-container');
+            let rows = list.map(r => {
+                const meta = getMeta(r.id);
+                return `
+                    <tr onclick="openDetailModal(${r.id})" class="cursor-pointer hover:bg-vault-hover/70 transition-colors border-b border-vault-border/60 last:border-0">
+                        <td class="py-2.5 pl-3 pr-2 w-12">
+                            <img src="${r.cover || FALLBACK_COVER}" onerror="this.src='${FALLBACK_COVER}'" class="w-10 h-10 rounded-lg object-cover border border-vault-border">
+                        </td>
+                        <td class="py-2.5 pr-3">
+                            <p class="font-semibold text-sm text-white leading-tight">${r.title}</p>
+                            <p class="text-xs text-vault-muted">${r.artist}</p>
+                        </td>
+                        <td class="py-2.5 px-3 hidden md:table-cell text-xs text-vault-muted">${r.label || '—'} ${r.catno ? `• ${r.catno}` : ''}</td>
+                        <td class="py-2.5 px-3 hidden sm:table-cell text-xs text-vault-muted">${meta.spins || 0} spins • ${formatRelativeTime(meta.lastSpun)}</td>
+                        <td class="py-2.5 pl-2 pr-3 text-right text-xs text-zinc-400">${r.year || '—'}</td>
+                    </tr>
+                `;
             }).join('');
+
+            container.innerHTML = `
+                <div class="rounded-2xl bg-vault-card border border-vault-border overflow-hidden">
+                    <table class="w-full text-left border-collapse">
+                        <thead class="bg-vault-bg/60 border-b border-vault-border text-[10px] uppercase tracking-wider text-vault-muted">
+                            <tr>
+                                <th class="py-2.5 pl-3 pr-2">Cover</th>
+                                <th class="py-2.5 pr-3">Title / Artist</th>
+                                <th class="py-2.5 px-3 hidden md:table-cell">Label / Cat #</th>
+                                <th class="py-2.5 px-3 hidden sm:table-cell">Spins / Last Spun</th>
+                                <th class="py-2.5 pl-2 pr-3 text-right">Year</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rows}</tbody>
+                    </table>
+                </div>
+            `;
         }
 
         function renderCrate() {
-            if (!filteredRecords.length) return;
-            crateIndex = (crateIndex + filteredRecords.length) % filteredRecords.length;
-            const r = filteredRecords[crateIndex];
-            const m = getMeta(r.id);
-            document.getElementById('crate-stage').innerHTML = `
-                <div class="w-full h-full rounded-2xl overflow-hidden bg-vault-card border border-vault-border shadow-2xl cursor-pointer transition-transform hover:scale-[1.02]" onclick="openDetailModal('${r.id}')">
-                    <img src="${r.cover}" alt="${r.title}" class="w-full h-full object-cover">
-                </div>`;
-            document.getElementById('crate-info').innerHTML = `
-                <p class="text-xs font-semibold uppercase tracking-wider text-vault-accent">${r.artist}</p>
-                <h3 class="font-display font-bold text-xl text-white mt-0.5">${r.title}</h3>
-                <p class="text-xs text-vault-muted mt-1">${r.year || '—'} • ${r.label} • ${m.plays || 0} spin${m.plays === 1 ? '' : 's'}</p>`;
-            document.getElementById('crate-counter').textContent = `${crateIndex + 1} / ${filteredRecords.length}`;
+            const list = state.filtered;
+            if (!list.length) return;
+            const stage = document.getElementById('crate-stage');
+            const counter = document.getElementById('crate-counter');
+            counter.textContent = `${state.crateIndex + 1} / ${list.length}`;
+
+            let html = '';
+            for (let offset = 2; offset >= 0; offset--) {
+                const idx = state.crateIndex + offset;
+                if (idx >= list.length) continue;
+                const r = list[idx];
+                const scale = 1 - offset * 0.06;
+                const y = -offset * 22;
+                const opacity = 1 - offset * 0.25;
+                html += `
+                    <div onclick="${offset === 0 ? `openDetailModal(${r.id})` : `crateNav(${offset})`}"
+                        style="transform: translateY(${y}px) scale(${scale}); opacity: ${opacity}; z-index: ${10 - offset};"
+                        class="absolute w-72 sm:w-80 rounded-3xl bg-vault-card border border-vault-border shadow-2xl overflow-hidden cursor-pointer transition-all duration-300">
+                        <div class="aspect-square bg-vault-bg overflow-hidden">
+                            <img src="${r.cover || FALLBACK_COVER}" onerror="this.src='${FALLBACK_COVER}'" class="w-full h-full object-cover">
+                        </div>
+                        <div class="p-4 text-center">
+                            <h3 class="font-display font-bold text-lg text-white truncate">${r.title}</h3>
+                            <p class="text-xs text-vault-accent font-medium mt-0.5 truncate">${r.artist}</p>
+                            <p class="text-[11px] text-vault-muted mt-1">${r.year || '—'} • ${r.format || 'Vinyl'}</p>
+                        </div>
+                    </div>
+                `;
+            }
+            stage.innerHTML = html;
         }
 
-        function crateStep(delta) {
-            crateIndex += delta;
+        function crateNav(delta) {
+            const len = state.filtered.length;
+            if (!len) return;
+            state.crateIndex = (state.crateIndex + delta + len) % len;
             renderCrate();
         }
 
-        function renderList() {
-            document.getElementById('list-tbody').innerHTML = filteredRecords.map(r => {
-                const m = getMeta(r.id);
-                const badges = (m.tags || []).map(t => `<span class="inline-block px-1.5 py-0.5 rounded bg-vault-bg border border-vault-border text-[10px] text-vault-accent mr-1">${t}</span>`).join('');
-                return `<tr class="hover:bg-vault-hover/70 cursor-pointer transition-colors" onclick="openDetailModal('${r.id}')">
-                    <td class="py-2.5 pl-4 pr-2"><img src="${r.cover}" alt="${r.title}" loading="lazy" class="w-10 h-10 rounded object-cover border border-vault-border"></td>
-                    <td class="py-2.5 px-3 font-medium text-white">${r.artist}</td>
-                    <td class="py-2.5 px-3 text-zinc-200">${r.title}</td>
-                    <td class="py-2.5 px-3 text-xs text-vault-muted hidden md:table-cell">${r.label} • ${r.catno}</td>
-                    <td class="py-2.5 px-3 text-xs text-vault-muted hidden lg:table-cell">${m.plays || 0} spins • ${formatRelativeDate(m.lastSpun)}</td>
-                    <td class="py-2.5 px-3 text-xs text-vault-muted">${r.year || '—'}</td>
-                    <td class="py-2.5 pl-3 pr-4 text-xs text-vault-accent hidden sm:table-cell">${badges || (r.genres || []).join(', ') || '—'}</td>
-                </tr>`;
-            }).join('');
+        function updateSummaryMetrics() {
+            document.getElementById('stat-total-records').textContent = state.collection.length;
+            document.getElementById('stat-total-wantlist').textContent = state.wantlist.length;
+            const totalSpins = Object.values(state.userMeta).reduce((sum, m) => sum + (m.spins || 0), 0);
+            document.getElementById('stat-total-spins').textContent = totalSpins;
+            document.getElementById('stat-est-value').textContent = state.value?.median || '—';
         }
 
-        function renderStatsDashboard() {
-            document.getElementById('val-min').textContent = collectionValue?.minimum || '—';
-            document.getElementById('val-med').textContent = collectionValue?.median || '—';
-            document.getElementById('val-max').textContent = collectionValue?.maximum || '—';
-            document.getElementById('val-note').textContent = collectionValue?.isDemo
-                ? 'Demo estimates. Sync with a Discogs Personal Access Token for live values.'
-                : collectionValue ? 'Live estimate from Discogs Marketplace data.' : 'Add a Personal Access Token in Sync / Connect to fetch value estimates.';
+        function renderStats() {
+            document.getElementById('val-min').textContent = state.value?.minimum || '—';
+            document.getElementById('val-med').textContent = state.value?.median || '—';
+            document.getElementById('val-max').textContent = state.value?.maximum || '—';
 
             const tagCounts = {};
-            PRESET_TAGS.forEach(t => tagCounts[t] = 0);
-            const decades = {}, formats = {}, genres = {};
+            AVAILABLE_TAGS.forEach(t => tagCounts[t] = 0);
+            state.collection.forEach(r => {
+                (getMeta(r.id).tags || []).forEach(t => {
+                    tagCounts[t] = (tagCounts[t] || 0) + 1;
+                });
+            });
+            document.getElementById('stats-tags-list').innerHTML = Object.entries(tagCounts).map(([t, c]) => `
+                <div class="flex items-center justify-between py-1 border-b border-vault-border/50 last:border-0">
+                    <span class="text-zinc-300">${t}</span>
+                    <span class="font-semibold text-vault-accent">${c}</span>
+                </div>
+            `).join('');
 
-            allRecords.forEach(r => {
-                (getMeta(r.id).tags || []).forEach(t => tagCounts[t] = (tagCounts[t] || 0) + 1);
-                if (r.year > 1900) {
-                    const dec = `${Math.floor(r.year / 10) * 10}s`;
-                    decades[dec] = (decades[dec] || 0) + 1;
+            const buildBars = (obj) => {
+                const entries = Object.entries(obj).sort((a, b) => b[1] - a[1]).slice(0, 6);
+                const max = Math.max(...entries.map(e => e[1]), 1);
+                return entries.map(([label, count]) => `
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <span class="text-zinc-300 truncate">${label}</span>
+                            <span class="text-vault-muted font-medium">${count}</span>
+                        </div>
+                        <div class="h-1.5 w-full rounded-full bg-vault-bg overflow-hidden">
+                            <div class="h-full rounded-full bg-vault-accent" style="width:${Math.round((count / max) * 100)}%"></div>
+                        </div>
+                    </div>
+                `).join('') || '<p class="text-vault-muted">No data yet</p>';
+            };
+
+            const decades = {}, formats = {}, genres = {};
+            state.collection.forEach(r => {
+                if (r.year) {
+                    const d = `${Math.floor(r.year / 10) * 10}s`;
+                    decades[d] = (decades[d] || 0) + 1;
                 }
-                const fmt = (r.format || 'Vinyl').split(',')[0].trim();
-                formats[fmt] = (formats[fmt] || 0) + 1;
-                (r.genres || []).forEach(g => genres[g] = (genres[g] || 0) + 1);
+                if (r.format) formats[r.format] = (formats[r.format] || 0) + 1;
+                if (r.genre) genres[r.genre] = (genres[r.genre] || 0) + 1;
             });
 
-            document.getElementById('stats-tags').innerHTML = PRESET_TAGS.map(t => `
-                <div class="rounded-lg bg-vault-bg p-3 border border-vault-border text-center cursor-pointer hover:border-vault-accent/50" onclick="document.getElementById('filter-tag').value='${t}'; switchTab('collection');">
-                    <span class="block font-display font-bold text-lg text-white">${tagCounts[t] || 0}</span>
-                    <span class="block text-[10px] text-vault-muted truncate mt-0.5">${t}</span>
-                </div>`).join('');
-
-            const drawBars = (id, map) => {
-                const entries = Object.entries(map).sort((a, b) => b[1] - a[1]).slice(0, 8);
-                const max = Math.max(1, ...entries.map(e => e[1]));
-                document.getElementById(id).innerHTML = entries.map(([label, count]) => `
-                    <div class="space-y-1">
-                        <div class="flex justify-between text-zinc-300"><span>${label}</span><span class="text-vault-muted">${count}</span></div>
-                        <div class="w-full h-1.5 rounded-full bg-vault-bg overflow-hidden">
-                            <div class="h-full bg-vault-accent rounded-full" style="width:${Math.round((count / max) * 100)}%"></div>
-                        </div>
-                    </div>`).join('') || '<p class="text-vault-muted">No data yet.</p>';
-            };
-            drawBars('stats-decades', decades);
-            drawBars('stats-formats', formats);
-            drawBars('stats-genres', genres);
+            document.getElementById('stats-decades').innerHTML = buildBars(decades);
+            document.getElementById('stats-formats').innerHTML = buildBars(formats);
+            document.getElementById('stats-genres').innerHTML = buildBars(genres);
         }
 
-        /* =====================================================================
-           DETAIL MODAL, TRACKLISTS, TAGS & SPIN LOG
-        ===================================================================== */
-        function openDetailModal(id) {
-            const r = [...allRecords, ...wantlistRecords].find(x => String(x.id) === String(id));
+        async function openDetailModal(id) {
+            const r = [...state.collection, ...state.wantlist].find(x => x.id === id);
             if (!r) return;
-            currentModalRecord = r;
-            document.getElementById('modal-cover').src = r.cover;
+            state.activeRecordId = id;
+            const meta = getMeta(id);
+
+            document.getElementById('modal-cover').src = r.cover || FALLBACK_COVER;
             document.getElementById('modal-artist').textContent = r.artist;
             document.getElementById('modal-title').textContent = r.title;
-            document.getElementById('modal-label').textContent = `${r.label} • ${r.catno}`;
-            document.getElementById('modal-year-format').textContent = `${r.year || '—'} • ${r.format}`;
-            document.getElementById('modal-discogs-link').href = r.url || '#';
+            document.getElementById('modal-meta').textContent = [r.year, r.format, r.label, r.catno, r.genre].filter(Boolean).join(' • ');
+            document.getElementById('modal-discogs-link').href = `https://www.discogs.com/release/${r.id}`;
+            document.getElementById('modal-spin-info').textContent = `${meta.spins || 0} spin${meta.spins === 1 ? '' : 's'} • Last spun: ${formatRelativeTime(meta.lastSpun)}`;
+            document.getElementById('modal-note-input').value = meta.note || '';
 
-            const notesWrap = document.getElementById('modal-notes-wrap');
-            if (r.notes) { notesWrap.classList.remove('hidden'); document.getElementById('modal-notes').textContent = r.notes; }
-            else notesWrap.classList.add('hidden');
-
-            renderModalMetaControls(r);
-            loadTracklistForRecord(r);
-            document.getElementById('detail-modal').classList.remove('hidden');
+            renderModalTags(meta.tags || []);
+            document.getElementById('detail-modal-backdrop').classList.remove('hidden');
             lucide.createIcons();
-        }
-        function closeDetailModal() {
-            document.getElementById('detail-modal').classList.add('hidden');
-            currentModalRecord = null;
-        }
-        function renderModalMetaControls(r) {
-            const m = getMeta(r.id);
-            document.getElementById('modal-spin-stats').textContent = `${m.plays || 0} spin${m.plays === 1 ? '' : 's'} • Last spun: ${formatRelativeDate(m.lastSpun)}`;
-            document.getElementById('modal-condition-input').value = m.conditionNote || '';
-            document.getElementById('modal-custom-tags').innerHTML = PRESET_TAGS.map(t => {
-                const active = (m.tags || []).includes(t);
-                return `<button onclick="toggleRecordTag('${r.id}','${t}')" class="px-2.5 py-1 rounded-full text-[11px] font-medium border transition-colors ${active ? 'bg-vault-accent text-black border-vault-accent' : 'bg-vault-bg text-zinc-300 border-vault-border hover:border-vault-accent/60'}">${t}</button>`;
-            }).join('');
-        }
-        function markCurrentRecordSpun() {
-            if (!currentModalRecord) return;
-            const id = String(currentModalRecord.id);
-            const m = getMeta(id);
-            localMeta[id] = { ...m, plays: (m.plays || 0) + 1, lastSpun: new Date().toISOString() };
-            saveMeta();
-            renderModalMetaControls(currentModalRecord);
-            updateSummaryBar();
-            renderActiveView();
-            showToast(`Marked "${currentModalRecord.title}" as spun!`, 'success');
-        }
-        function toggleRecordTag(id, tag) {
-            const key = String(id);
-            const m = getMeta(key);
-            const tags = new Set(m.tags || []);
-            if (tags.has(tag)) tags.delete(tag); else tags.add(tag);
-            localMeta[key] = { ...m, tags: [...tags] };
-            saveMeta();
-            if (currentModalRecord) renderModalMetaControls(currentModalRecord);
-            renderActiveView();
-        }
-        function saveConditionNote() {
-            if (!currentModalRecord) return;
-            const key = String(currentModalRecord.id);
-            const m = getMeta(key);
-            localMeta[key] = { ...m, conditionNote: document.getElementById('modal-condition-input').value.trim() };
-            saveMeta();
-            showToast('Condition note saved.', 'success');
-        }
-        async function loadTracklistForRecord(r) {
-            const listEl = document.getElementById('modal-tracklist');
-            const statusEl = document.getElementById('modal-tracklist-status');
-            const key = String(r.id);
-            if (DEMO_TRACKLISTS[key]) { statusEl.textContent = 'Demo preview'; renderTracklist(DEMO_TRACKLISTS[key]); return; }
-            if (tracklistCache[key]) { statusEl.textContent = 'Cached'; renderTracklist(tracklistCache[key]); return; }
-            const releaseId = r.release_id || ((r.url || '').match(/release\/(\d+)/) || [])[1];
-            if (!releaseId) { statusEl.textContent = ''; listEl.innerHTML = '<p class="text-zinc-500 italic">No tracklist available.</p>'; return; }
 
-            statusEl.textContent = 'Loading...';
-            listEl.innerHTML = '<p class="text-zinc-500">Fetching tracklist from Discogs...</p>';
-            try {
-                const token = localStorage.getItem(STORAGE_KEY_TOKEN);
-                const headers = { 'Accept': 'application/json' };
-                if (token) headers['Authorization'] = `Discogs token=${token}`;
-                const res = await fetch(`https://api.discogs.com/releases/${releaseId}`, { headers });
-                if (!res.ok) throw new Error();
-                const data = await res.json();
-                const tracks = (data.tracklist || []).map(t => ({ position: t.position, title: t.title, duration: t.duration }));
-                tracklistCache[key] = tracks;
-                localStorage.setItem(STORAGE_KEY_TRACKLISTS, JSON.stringify(tracklistCache));
-                statusEl.textContent = `${tracks.length} tracks`;
-                renderTracklist(tracks);
-            } catch (e) {
-                statusEl.textContent = '';
-                listEl.innerHTML = '<p class="text-zinc-500 italic">Tracklist unavailable right now.</p>';
+            const trackBox = document.getElementById('modal-tracklist');
+            const cached = state.trackCache[id] || r.tracks;
+            if (cached && cached.length) {
+                renderTracklist(cached);
+            } else {
+                trackBox.innerHTML = '<div class="p-3 text-vault-muted">Loading tracklist from Discogs...</div>';
+                try {
+                    const token = localStorage.getItem(STORAGE_KEY_TOKEN);
+                    const headers = token ? { 'Authorization': `Discogs token=${token}` } : {};
+                    const res = await fetch(`https://api.discogs.com/releases/${id}`, { headers });
+                    if (res.ok) {
+                        const data = await res.json();
+                        const tracks = (data.tracklist || []).map(t => ({ position: t.position, title: t.title, duration: t.duration }));
+                        state.trackCache[id] = tracks;
+                        localStorage.setItem(STORAGE_KEY_TRACKS, JSON.stringify(state.trackCache));
+                        renderTracklist(tracks);
+                    } else {
+                        trackBox.innerHTML = '<div class="p-3 text-vault-muted">Tracklist unavailable (try adding a Discogs token).</div>';
+                    }
+                } catch {
+                    trackBox.innerHTML = '<div class="p-3 text-vault-muted">Could not reach Discogs API.</div>';
+                }
             }
         }
+
         function renderTracklist(tracks) {
-            const listEl = document.getElementById('modal-tracklist');
-            if (!tracks || !tracks.length) { listEl.innerHTML = '<p class="text-zinc-500 italic">No tracks listed.</p>'; return; }
-            listEl.innerHTML = tracks.map(t => `
-                <div class="flex items-center justify-between gap-2 py-1 px-2 rounded bg-vault-bg/40 border border-vault-border/40">
-                    <div class="flex items-center gap-2 truncate">
-                        <span class="text-vault-accent font-mono text-[10px] w-7 shrink-0">${t.position || '—'}</span>
+            const box = document.getElementById('modal-tracklist');
+            if (!tracks || !tracks.length) {
+                box.innerHTML = '<div class="p-3 text-vault-muted">No tracklist listed.</div>';
+                return;
+            }
+            box.innerHTML = tracks.map(t => `
+                <div class="px-3 py-2 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="text-vault-accent font-mono text-[11px] w-7 shrink-0">${t.position || '•'}</span>
                         <span class="text-zinc-200 truncate">${t.title}</span>
                     </div>
-                    <span class="text-zinc-500 font-mono text-[10px] shrink-0">${t.duration || ''}</span>
-                </div>`).join('');
+                    <span class="text-vault-muted font-mono text-[11px] shrink-0">${t.duration || ''}</span>
+                </div>
+            `).join('');
         }
 
-        /* =====================================================================
-           RANDOMIZER
-        ===================================================================== */
+        function renderModalTags(activeTags) {
+            const container = document.getElementById('modal-tags');
+            container.innerHTML = AVAILABLE_TAGS.map(tag => {
+                const active = activeTags.includes(tag);
+                return `<button onclick="toggleTag('${tag}')" class="px-2.5 py-1 rounded-full text-[11px] font-medium border transition-colors ${active ? 'bg-vault-accent text-black border-vault-accent font-semibold' : 'bg-vault-bg text-vault-muted border-vault-border hover:text-white'}">${tag}</button>`;
+            }).join('');
+        }
+
+        function toggleTag(tag) {
+            const meta = getMeta(state.activeRecordId);
+            meta.tags = meta.tags || [];
+            if (meta.tags.includes(tag)) meta.tags = meta.tags.filter(t => t !== tag);
+            else meta.tags.push(tag);
+            saveMeta();
+            renderModalTags(meta.tags);
+            applyFiltersAndRender();
+        }
+
+        function saveNote() {
+            const meta = getMeta(state.activeRecordId);
+            meta.note = document.getElementById('modal-note-input').value.trim();
+            saveMeta();
+            showToast('Note saved');
+        }
+
+        function markAsSpun() {
+            const meta = getMeta(state.activeRecordId);
+            meta.spins = (meta.spins || 0) + 1;
+            meta.lastSpun = new Date().toISOString();
+            saveMeta();
+            document.getElementById('modal-spin-info').textContent = `${meta.spins} spin${meta.spins === 1 ? '' : 's'} • Last spun: ${formatRelativeTime(meta.lastSpun)}`;
+            updateSummaryMetrics();
+            applyFiltersAndRender();
+            showToast('Marked as spun!');
+        }
+
+        function closeDetailModal() {
+            document.getElementById('detail-modal-backdrop').classList.add('hidden');
+        }
+
         function openRandomizer() {
-            const pool = filteredRecords.length ? filteredRecords : allRecords;
-            if (!pool.length) { showToast('No records to pick from.', 'error'); return; }
-            document.getElementById('randomizer-modal').classList.remove('hidden');
-            const pick = pool[Math.floor(Math.random() * pool.length)];
-            document.getElementById('randomizer-pick').textContent = 'Picking a record for your turntable...';
-            setTimeout(() => {
-                document.getElementById('randomizer-modal').classList.add('hidden');
-                openDetailModal(pick.id);
-            }, 950);
+            if (!state.collection.length) return;
+            pickRandomRecord();
+            document.getElementById('random-modal-backdrop').classList.remove('hidden');
+            lucide.createIcons();
         }
+
+        function pickRandomRecord() {
+            const pool = state.collection;
+            const r = pool[Math.floor(Math.random() * pool.length)];
+            state.randomRecordId = r.id;
+            document.getElementById('random-cover').src = r.cover || FALLBACK_COVER;
+            document.getElementById('random-title').textContent = r.title;
+            document.getElementById('random-artist').textContent = r.artist;
+            document.getElementById('random-meta').textContent = [r.year, r.format, r.genre].filter(Boolean).join(' • ');
+        }
+
+        function openRandomDetail() {
+            closeRandomizer();
+            if (state.randomRecordId) openDetailModal(state.randomRecordId);
+        }
+
         function closeRandomizer() {
-            document.getElementById('randomizer-modal').classList.add('hidden');
+            document.getElementById('random-modal-backdrop').classList.add('hidden');
         }
+
+        async function syncFromDiscogs() {
+            const username = document.getElementById('input-username').value.trim();
+            const token = document.getElementById('input-token').value.trim();
+            const status = document.getElementById('sync-status');
+            if (!username) {
+                status.textContent = 'Please enter a Discogs username.';
+                return;
+            }
+            status.textContent = 'Syncing collection from Discogs...';
+            localStorage.setItem(STORAGE_KEY_USERNAME, username);
+            if (token) localStorage.setItem(STORAGE_KEY_TOKEN, token);
+
+            const headers = token ? { 'Authorization': `Discogs token=${token}` } : {};
+            const mapRelease = (item) => {
+                const bi = item.basic_information || {};
+                return {
+                    id: item.id,
+                    artist: (bi.artists || []).map(a => a.name).join(', ').replace(/\s*\(\d+\)\s*/g, '') || 'Unknown Artist',
+                    title: bi.title || 'Untitled',
+                    year: bi.year || null,
+                    format: (bi.formats && bi.formats[0] && bi.formats[0].name) || 'Vinyl',
+                    label: (bi.labels && bi.labels[0] && bi.labels[0].name) || '',
+                    catno: (bi.labels && bi.labels[0] && bi.labels[0].catno) || '',
+                    genre: (bi.genres && bi.genres[0]) || '',
+                    added: item.date_added || '',
+                    cover: bi.cover_image || bi.thumb || FALLBACK_COVER
+                };
+            };
+
+            try {
+                let col = [];
+                let page = 1;
+                while (page <= 10) {
+                    const res = await fetch(`https://api.discogs.com/users/${encodeURIComponent(username)}/collection/folders/0/releases?per_page=100&page=${page}`, { headers });
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    const data = await res.json();
+                    col = col.concat((data.releases || []).map(mapRelease));
+                    if (!data.pagination || page >= data.pagination.pages) break;
+                    page++;
+                }
+
+                let want = [];
+                try {
+                    const wRes = await fetch(`https://api.discogs.com/users/${encodeURIComponent(username)}/wants?per_page=100&page=1`, { headers });
+                    if (wRes.ok) {
+                        const wData = await wRes.json();
+                        want = (wData.wants || []).map(mapRelease);
+                    }
+                } catch {}
+
+                let val = null;
+                if (token) {
+                    try {
+                        const vRes = await fetch(`https://api.discogs.com/users/${encodeURIComponent(username)}/collection/value`, { headers });
+                        if (vRes.ok) val = await vRes.json();
+                    } catch {}
+                }
+
+                state.collection = col;
+                state.wantlist = want;
+                state.value = val;
+                localStorage.setItem(STORAGE_KEY_COLLECTION, JSON.stringify(col));
+                localStorage.setItem(STORAGE_KEY_WANTLIST, JSON.stringify(want));
+                if (val) localStorage.setItem(STORAGE_KEY_VALUE, JSON.stringify(val));
+
+                updateConnectionBadge(username);
+                populateFilterDropdowns();
+                updateSummaryMetrics();
+                applyFiltersAndRender();
+                status.textContent = `Synced ${col.length} records & ${want.length} wants!`;
+                showToast(`Synced ${col.length} records`);
+                setTimeout(() => toggleConnectDrawer(false), 900);
+            } catch (err) {
+                status.textContent = `Sync failed (${err.message}). Check username/token or privacy.`;
+            }
+        }
+
+        function handleCSVImport(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const lines = e.target.result.split(/\r?\n/).filter(Boolean);
+                if (lines.length < 2) return;
+                const col = [];
+                for (let i = 1; i < lines.length; i++) {
+                    const cols = lines[i].split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(s => s.replace(/^"|"$/g, '').trim());
+                    if (cols.length < 3) continue;
+                    col.push({
+                        id: parseInt(cols[7]) || (50000 + i),
+                        catno: cols[0] || '',
+                        artist: cols[1] || 'Unknown',
+                        title: cols[2] || 'Untitled',
+                        label: cols[3] || '',
+                        format: cols[4] || 'Vinyl',
+                        year: parseInt(cols[6]) || null,
+                        genre: '',
+                        cover: FALLBACK_COVER
+                    });
+                }
+                state.collection = col;
+                localStorage.setItem(STORAGE_KEY_COLLECTION, JSON.stringify(col));
+                updateConnectionBadge('CSV Loaded');
+                populateFilterDropdowns();
+                updateSummaryMetrics();
+                applyFiltersAndRender();
+                toggleConnectDrawer(false);
+                showToast(`Imported ${col.length} records from CSV`);
+            };
+            reader.readAsText(file);
+        }
+
+        function clearCache() {
+            [STORAGE_KEY_COLLECTION, STORAGE_KEY_WANTLIST, STORAGE_KEY_VALUE, STORAGE_KEY_TOKEN, STORAGE_KEY_TRACKS].forEach(k => localStorage.removeItem(k));
+            document.getElementById('input-token').value = '';
+            loadDemoMode(false);
+            showToast('Local cache & token cleared');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadStorage();
+            lucide.createIcons();
+        });
     </script>
 </body>
 </html>
