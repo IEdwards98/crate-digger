@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crate Digger — Vinyl Vault</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Space Grotesk -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        vault: {
+                            bg: '#121214',
+                            card: '#1c1c1f',
+                            hover: '#242428',
+                            border: '#2a2a2e',
+                            accent: '#e5a00d',
+                            accentHover: '#f5b01d',
+                            text: '#f4f4f5',
+                            muted: '#a1a1aa'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #121214;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2a2a2e;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3f3f46;
+        }
+
+        body {
+            background-color: #121214;
+            color: #f4f4f5;
+            overflow-x: hidden;
+        }
+
+        /* Realistic Vinyl Record Disc Texture */
+        .vinyl-disc {
+            background: 
+                radial-gradient(circle at center, #1c1c1f 0%, #1c1c1f 15%, transparent 15.5%),
+                repeating-radial-gradient(circle at center, #141416 0, #141416 2px, #1e1e22 3px, #141416 4px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7), inset 0 0 0 1px rgba(255,255,255,0.06);
+        }
+        .vinyl-sheen {
+            background: conic-gradient(
+                from 0deg,
+                transparent 0deg,
+                rgba(255, 255, 255, 0.08) 40deg,
+                transparent 80deg,
+                transparent 180deg,
+                rgba(255, 255, 255, 0.08) 220deg,
+                transparent 260deg
+            );
+        }
+
+        /* Cover Grid Hover Animation: Sleeve lifts, Vinyl peeks out to the RIGHT */
+        .record-card .vinyl-peek {
+            transform: translateX(0) rotate(0deg);
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+            opacity: 0;
+        }
+        .record-card:hover .vinyl-peek {
+            transform: translateX(34%) rotate(28deg);
+            opacity: 1;
+        }
+        .record-card .sleeve-wrap {
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+        }
+        .record-card:hover .sleeve-wrap {
+            transform: translateY(-4px) translateX(-4px);
+            box-shadow: 0 16px 32px rgba(0, 0, 0, 0.65);
+        }
+
+        /* Spinning Animation */
+        @keyframes spin-slow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .animate-spin-vinyl {
+            animation: spin-slow 4s linear infinite;
+        }
+        .animate-spin-fast {
+            animation: spin-slow 0.65s linear infinite;
+        }
+
+        /* Glassmorphism Header */
+        .glass-header {
+            background: rgba(18, 18, 20, 0.82);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+
+        /* Crate Flip 3D Perspective */
+        .crate-stage {
+            perspective: 1400px;
+            transform-style: preserve-3d;
+        }
+        .crate-item {
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease, filter 0.45s ease;
+            transform-style: preserve-3d;
+        }
+        
+        /* Subtle entrance animation */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeInUp 0.35s ease forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-vault-accent selection:text-black">
+
+    <!-- Top Navigation & Glass Header -->
+    <header class="sticky top-0 z-40 glass-header border-b border-vault-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <!-- Brand -->
+            <div class="flex items-center gap-3 shrink-0 cursor-pointer" onclick="scrollToTop()">
+                <div class="w-9 h-9 rounded-full vinyl-disc flex items-center justify-center relative border border-white/10">
+                    <div class="w-3.5 h-3.5 rounded-full bg-vault-accent flex items-center justify-center">
+                        <div class="w-1 h-1 rounded-full bg-vault-bg"></div>
+                    </div>
+                </div>
+                <div>
+                    <h1 class="font-display font-bold text-lg leading-none tracking-tight text-white">Crate Digger</h1>
+                    <p class="text-[11px] text-vault-muted tracking-wide uppercase mt-0.5">Vinyl Vault</p>
+                </div>
+            </div>
+
+            <!-- Action Controls -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button id="btn-spin-random" onclick="openRandomizer()" class="inline-flex items-center gap-2 px-3 sm:px-4 py-2 rounded-full bg-vault-accent hover:bg-vault-accentHover text-black font-semibold text-xs sm:text-sm transition-all shadow-lg shadow-vault-accent/20 active:scale-95">
+                    <i data-lucide="disc-3" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">What Should I Spin?</span>
+                    <span class="sm:hidden">Spin</span>
+                </button>
+
+                <button onclick="toggleConnectPanel()" id="btn-connect-toggle" class="inline-flex items-center gap-2 px-3 py-2 rounded-full bg-vault-card hover:bg-vault-hover border border-vault-border text-xs sm:text-sm font-medium text-vault-text transition-colors">
+                    <i data-lucide="plug-zap" class="w-4 h-4 text-vault-accent"></i>
+                    <span id="connection-badge" class="hidden md:inline">Demo Mode</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Collapsible Discogs Connection & Import Drawer -->
+        <div id="connect-drawer" class="hidden border-t border-vault-border bg-vault-card/95 backdrop-blur-md">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- API Fetch Form -->
+                    <div class="lg:col-span-7 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h2 class="font-display font-semibold text-base text-white flex items-center gap-2">
+                                <i data-lucide="database" class="w-4 h-4 text-vault-accent"></i>
+                                Discogs API Sync
+                            </h2>
+                            <button onclick="toggleConnectPanel()" class="text-xs text-vault-muted hover:text-white flex items-center gap-1">
+                                Close <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-medium text-vault-muted mb-1">Discogs Username</label>
+                                <input id="input-username" type="text" value="iedwards98" placeholder="e.g. iedwards98" class="w-full px-3 py-2 rounded-lg bg-vault-bg border border-vault-border text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-vault-accent transition-colors">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-vault-muted mb-1">
+                                    Personal Access Token <span class="text-[10px] text-vault-accent">(for HD covers)</span>
+                                </label>
+                                <div class="relative">
+                                    <input id="input-token" type="password" placeholder="Optional: paste token here" class="w-full px-3 py-2 pr-9 rounded-lg bg-vault-bg border border-vault-border text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-vault-accent transition-colors">
+                                    <button type="button" onclick="toggleTokenVisibility()" class="absolute right-2.5 top-2.5 text-vault-muted hover:text-white">
+                                        <i data-lucide="eye" id="icon-eye" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <button onclick="fetchDiscogsCollection()" id="btn-fetch-api" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-vault-accent hover:bg-vault-accentHover text-black font-semibold text-sm transition-colors">
+                                <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                                Sync Collection
+                            </button>
+                            <button onclick="loadDemoMode()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-vault-bg hover:bg-vault-hover border border-vault-border text-sm text-vault-text transition-colors">
+                                <i data-lucide="sparkles" class="w-4 h-4 text-vault-accent"></i>
+                                Load Demo Preview
+                            </button>
+                            <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-vault-bg hover:bg-vault-hover border border-vault-border text-sm text-vault-text cursor-pointer transition-colors">
+                                <i data-lucide="upload" class="w-4 h-4 text-zinc-400"></i>
+                                Import CSV
+                                <input type="file" id="input-csv" accept=".csv" class="hidden" onchange="handleCSVUpload(event)">
+                            </label>
+                            <button onclick="clearCache()" class="ml-auto text-xs text-red-400/80 hover:text-red-400 transition-colors">
+                                Clear Cached Data
+                            </button>
+                        </div>
+
+                        <!-- Progress Indicator -->
+                        <div id="sync-progress" class="hidden space-y-1.5 pt-1">
+                            <div class="flex items-center justify-between text-xs">
+                                <span id="sync-status-text" class="text-vault-muted">Connecting to Discogs...</span>
+                                <span id="sync-percent" class="text-vault-accent font-medium">0%</span>
+                            </div>
+                            <div class="w-full h-1.5 bg-vault-bg rounded-full overflow-hidden">
+                                <div id="sync-bar" class="h-full bg-vault-accent transition-all duration-300" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Collapsible 2-Step Token Guide -->
+                    <div class="lg:col-span-5 bg-vault-bg/70 border border-vault-border rounded-xl p-4">
+                        <details class="group" open>
+                            <summary class="flex items-center justify-between cursor-pointer list-none font-medium text-sm text-white">
+                                <span class="flex items-center gap-2">
+                                    <i data-lucide="key-round" class="w-4 h-4 text-vault-accent"></i>
+                                    How to unlock HD Album Covers (2 Steps)
+                                </span>
+                                <i data-lucide="chevron-down" class="w-4 h-4 text-vault-muted group-open:rotate-180 transition-transform"></i>
+                            </summary>
+                            <ol class="mt-3 space-y-2.5 text-xs text-vault-muted leading-relaxed">
+                                <li class="flex gap-2.5">
+                                    <span class="shrink-0 w-5 h-5 rounded-full bg-vault-card border border-vault-border text-vault-accent flex items-center justify-center font-semibold">1</span>
+                                    <span>Log in to Discogs and visit <a href="https://www.discogs.com/settings/developers" target="_blank" rel="noopener" class="text-vault-accent underline hover:text-vault-accentHover">discogs.com/settings/developers</a>.</span>
+                                </li>
+                                <li class="flex gap-2.5">
+                                    <span class="shrink-0 w-5 h-5 rounded-full bg-vault-card border border-vault-border text-vault-accent flex items-center justify-center font-semibold">2</span>
+                                    <span>Click <strong class="text-zinc-200">"Generate new token"</strong>, copy it, and paste it in the token box above. It is stored only in your browser's local storage.</span>
+                                </li>
+                            </ol>
+                        </details>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Filter & View Toolbar -->
+    <section class="border-b border-vault-border bg-vault-bg/95">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-3">
+            <!-- Top Row: Search + View Modes + Stats -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <!-- Search Input -->
+                <div class="relative flex-1 max-w-md">
+                    <i data-lucide="search" class="w-4 h-4 text-vault-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    <input id="search-input" type="text" placeholder="Search artist, album, label, catalog #..." oninput="applyFiltersAndRender()" class="w-full pl-10 pr-9 py-2 rounded-full bg-vault-card border border-vault-border text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-vault-accent transition-colors">
+                    <button id="btn-clear-search" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-vault-muted hover:text-white">
+                        <i data-lucide="x-circle" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- Right Side: Count + View Switcher -->
+                <div class="flex items-center justify-between md:justify-end gap-3">
+                    <span id="record-count" class="text-xs font-medium text-vault-muted whitespace-nowrap">0 records</span>
+                    
+                    <div class="inline-flex p-1 rounded-full bg-vault-card border border-vault-border" role="group">
+                        <button onclick="setViewMode('grid')" id="view-btn-grid" class="px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 transition-all bg-vault-accent text-black">
+                            <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+                            <span class="hidden sm:inline">Grid</span>
+                        </button>
+                        <button onclick="setViewMode('crate')" id="view-btn-crate" class="px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 transition-all text-vault-muted hover:text-white">
+                            <i data-lucide="gallery-horizontal-end" class="w-3.5 h-3.5"></i>
+                            <span class="hidden sm:inline">Crate Flip</span>
+                        </button>
+                        <button onclick="setViewMode('list')" id="view-btn-list" class="px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 transition-all text-vault-muted hover:text-white">
+                            <i data-lucide="list" class="w-3.5 h-3.5"></i>
+                            <span class="hidden sm:inline">List</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Row: Dropdown Filters & Sorting -->
+            <div class="flex flex-wrap items-center gap-2">
+                <select id="filter-genre" onchange="applyFiltersAndRender()" class="px-3 py-1.5 rounded-lg bg-vault-card border border-vault-border text-xs text-vault-text focus:outline-none focus:border-vault-accent cursor-pointer">
+                    <option value="">All Genres</option>
+                </select>
+
+                <select id="filter-style" onchange="applyFiltersAndRender()" class="px-3 py-1.5 rounded-lg bg-vault-card border border-vault-border text-xs text-vault-text focus:outline-none focus:border-vault-accent cursor-pointer">
+                    <option value="">All Styles</option>
+                </select>
+
+                <select id="filter-decade" onchange="applyFiltersAndRender()" class="px-3 py-1.5 rounded-lg bg-vault-card border border-vault-border text-xs text-vault-text focus:outline-none focus:border-vault-accent cursor-pointer">
+                    <option value="">All Years</option>
+                </select>
+
+                <select id="filter-format" onchange="applyFiltersAndRender()" class="px-3 py-1.5 rounded-lg bg-vault-card border border-vault-border text-xs text-vault-text focus:outline-none focus:border-vault-accent cursor-pointer">
+                    <option value="">All Formats</option>
+                </select>
+
+                <div class="ml-auto flex items-center gap-2">
+                    <span class="text-xs text-vault-muted hidden sm:inline">Sort:</span>
+                    <select id="sort-select" onchange="applyFiltersAndRender()" class="px-3 py-1.5 rounded-lg bg-vault-card border border-vault-border text-xs text-vault-text focus:outline-none focus:border-vault-accent cursor-pointer">
+                        <option value="artist-asc">Artist (A–Z)</option>
+                        <option value="artist-desc">Artist (Z–A)</option>
+                        <option value="title-asc">Title (A–Z)</option>
+                        <option value="year-desc">Year (Newest)</option>
+                        <option value="year-asc">Year (Oldest)</option>
+                        <option value="added-desc">Recently Added</option>
+                    </select>
+                </div>
+
+                <button id="btn-reset-filters" onclick="resetFilters()" class="hidden text-xs text-vault-accent hover:underline px-1.5">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content Viewport -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Toast / Notification Banner -->
+        <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="hidden flex flex-col items-center justify-center py-24 text-center">
+            <div class="w-20 h-20 rounded-full vinyl-disc flex items-center justify-center mb-5 opacity-70">
+                <div class="w-7 h-7 rounded-full bg-vault-card border border-vault-border"></div>
+            </div>
+            <h3 class="font-display text-xl font-semibold text-white">No records match your crate search</h3>
+            <p class="text-sm text-vault-muted mt-1 max-w-sm">Try clearing your filters or search query, or sync a new Discogs collection.</p>
+            <button onclick="resetFilters()" class="mt-5 px-4 py-2 rounded-full bg-vault-card hover:bg-vault-hover border border-vault-border text-sm text-white transition-colors">
+                Clear All Filters
+            </button>
+        </div>
+
+        <!-- VIEW 1: Cover Grid -->
+        <div id="view-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-x-6 gap-y-8"></div>
+
+        <!-- VIEW 2: Crate Flip 3D Mode -->
+        <div id="view-crate" class="hidden flex flex-col items-center justify-center py-6 sm:py-10 select-none">
+            <div class="w-full max-w-5xl relative flex items-center justify-center h-[360px] sm:h-[440px] crate-stage overflow-hidden" id="crate-stage">
+                <!-- Dynamically populated 3D sleeves -->
+            </div>
+
+            <!-- Crate Navigation Controls -->
+            <div class="mt-6 flex flex-col items-center gap-4 w-full max-w-md text-center">
+                <div id="crate-meta" class="space-y-1 px-4">
+                    <h3 id="crate-title" class="font-display font-bold text-xl sm:text-2xl text-white truncate max-w-sm mx-auto">Album Title</h3>
+                    <p id="crate-artist" class="text-sm sm:text-base text-vault-accent font-medium truncate max-w-sm mx-auto">Artist Name</p>
+                    <p id="crate-details" class="text-xs text-vault-muted">Year • Format • Label</p>
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <button onclick="stepCrate(-1)" class="w-12 h-12 rounded-full bg-vault-card hover:bg-vault-hover border border-vault-border flex items-center justify-center text-white transition-all active:scale-95">
+                        <i data-lucide="chevron-left" class="w-6 h-6"></i>
+                    </button>
+
+                    <button onclick="openActiveCrateModal()" class="px-5 py-2.5 rounded-full bg-vault-accent hover:bg-vault-accentHover text-black font-semibold text-sm transition-all shadow-lg shadow-vault-accent/15 active:scale-95">
+                        Inspect Sleeve
+                    </button>
+
+                    <button onclick="stepCrate(1)" class="w-12 h-12 rounded-full bg-vault-card hover:bg-vault-hover border border-vault-border flex items-center justify-center text-white transition-all active:scale-95">
+                        <i data-lucide="chevron-right" class="w-6 h-6"></i>
+                    </button>
+                </div>
+
+                <p class="text-[11px] text-zinc-500">Use <kbd class="px-1.5 py-0.5 rounded bg-vault-card border border-vault-border text-zinc-400">←</kbd> <kbd class="px-1.5 py-0.5 rounded bg-vault-card border border-vault-border text-zinc-400">→</kbd> keys or swipe to flip through the crate</p>
+            </div>
+        </div>
+
+        <!-- VIEW 3: Compact List View -->
+        <div id="view-list" class="hidden overflow-x-auto rounded-xl border border-vault-border bg-vault-card">
+            <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                    <tr class="border-b border-vault-border text-[11px] uppercase tracking-wider text-vault-muted bg-vault-bg/60">
+                        <th class="py-3 pl-4 pr-2 w-14">Cover</th>
+                        <th class="py-3 px-3">Artist</th>
+                        <th class="py-3 px-3">Title</th>
+                        <th class="py-3 px-3 hidden md:table-cell">Label / Cat #</th>
+                        <th class="py-3 px-3 hidden lg:table-cell">Format</th>
+                        <th class="py-3 px-3 w-20">Year</th>
+                        <th class="py-3 pl-3 pr-4 hidden sm:table-cell">Genre / Style</th>
+                    </tr>
+                </thead>
+                <tbody id="list-tbody" class="divide-y divide-vault-border/60"></tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- Album Detail Modal -->
+    <div id="detail-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-md">
+        <div class="relative w-full max-w-4xl bg-vault-card border border-vault-border rounded-2xl shadow-2xl overflow-hidden animate-fade-in">
+            <!-- Close Button -->
+            <button onclick="closeDetailModal()" class="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-vault-bg/80 hover:bg-vault-bg border border-vault-border flex items-center justify-center text-vault-muted hover:text-white transition-colors">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <div class="grid grid-cols-1 md:grid-cols-12">
+                <!-- Left: Cover Art with Right-Side Spinning Vinyl -->
+                <div class="md:col-span-6 p-6 sm:p-8 flex items-center justify-center bg-vault-bg/50 border-b md:border-b-0 md:border-r border-vault-border overflow-hidden">
+                    <div class="relative w-56 h-56 sm:w-64 sm:h-64 md:w-72 md:h-72 flex items-center">
+                        <!-- Vinyl Disc Peeking Out Right -->
+                        <div class="absolute inset-0 left-14 sm:left-16 rounded-full vinyl-disc animate-spin-vinyl flex items-center justify-center">
+                            <div class="absolute inset-0 rounded-full vinyl-sheen"></div>
+                            <div id="modal-vinyl-label" class="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-vault-accent flex flex-col items-center justify-center p-2 text-center shadow-inner border border-black/30">
+                                <div class="w-3 h-3 rounded-full bg-vault-bg"></div>
+                            </div>
+                        </div>
+                        <!-- Album Sleeve -->
+                        <div class="relative z-10 w-full h-full rounded-md overflow-hidden shadow-2xl border border-white/10 bg-zinc-900">
+                            <img id="modal-cover" src="" alt="Album Cover" class="w-full h-full object-cover">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Metadata Details -->
+                <div class="md:col-span-6 p-6 sm:p-8 flex flex-col justify-between max-h-[80vh] overflow-y-auto">
+                    <div class="space-y-4">
+                        <div>
+                            <div id="modal-random-badge" class="hidden inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-vault-accent/15 border border-vault-accent/30 text-vault-accent text-[11px] font-semibold mb-2">
+                                <i data-lucide="sparkles" class="w-3 h-3"></i> Random Crate Pick
+                            </div>
+                            <h2 id="modal-title" class="font-display font-bold text-2xl sm:text-3xl text-white leading-tight">Album Title</h2>
+                            <p id="modal-artist" class="text-lg text-vault-accent font-medium mt-1">Artist Name</p>
+                        </div>
+
+                        <!-- Badges: Genres & Styles -->
+                        <div id="modal-tags" class="flex flex-wrap gap-1.5"></div>
+
+                        <!-- Metadata Grid -->
+                        <div class="grid grid-cols-2 gap-x-4 gap-y-3 pt-3 border-t border-vault-border text-xs">
+                            <div>
+                                <span class="block text-vault-muted uppercase tracking-wider text-[10px]">Label</span>
+                                <span id="modal-label" class="text-zinc-200 font-medium mt-0.5 block">—</span>
+                            </div>
+                            <div>
+                                <span class="block text-vault-muted uppercase tracking-wider text-[10px]">Catalog #</span>
+                                <span id="modal-catno" class="text-zinc-200 font-medium mt-0.5 block">—</span>
+                            </div>
+                            <div>
+                                <span class="block text-vault-muted uppercase tracking-wider text-[10px]">Year</span>
+                                <span id="modal-year" class="text-zinc-200 font-medium mt-0.5 block">—</span>
+                            </div>
+                            <div>
+                                <span class="block text-vault-muted uppercase tracking-wider text-[10px]">Format</span>
+                                <span id="modal-format" class="text-zinc-200 font-medium mt-0.5 block">—</span>
+                            </div>
+                            <div>
+                                <span class="block text-vault-muted uppercase tracking-wider text-[10px]">Date Added</span>
+                                <span id="modal-added" class="text-zinc-200 font-medium mt-0.5 block">—</span>
+                            </div>
+                            <div>
+                                <span class="block text-vault-muted uppercase tracking-wider text-[10px]">Rating</span>
+                                <span id="modal-rating" class="text-vault-accent font-medium mt-0.5 block">—</span>
+                            </div>
+                        </div>
+
+                        <!-- Personal Notes -->
+                        <div id="modal-notes-wrap" class="hidden pt-3 border-t border-vault-border">
+                            <span class="block text-vault-muted uppercase tracking-wider text-[10px] mb-1">Collection Notes</span>
+                            <p id="modal-notes" class="text-xs text-zinc-300 leading-relaxed bg-vault-bg/60 p-3 rounded-lg border border-vault-border"></p>
+                        </div>
+                    </div>
+
+                    <!-- Footer Actions -->
+                    <div class="pt-6 mt-6 border-t border-vault-border flex items-center gap-3">
+                        <a id="modal-discogs-link" href="#" target="_blank" rel="noopener" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-vault-accent hover:bg-vault-accentHover text-black font-semibold text-sm transition-colors">
+                            View on Discogs <i data-lucide="external-link" class="w-4 h-4"></i>
+                        </a>
+                        <button onclick="openRandomizer()" title="Pick Another Record" class="px-3.5 py-2.5 rounded-xl bg-vault-bg hover:bg-vault-hover border border-vault-border text-vault-text transition-colors">
+                            <i data-lucide="shuffle" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Randomizer Spinning Reveal Overlay -->
+    <div id="randomizer-overlay" class="fixed inset-0 z-50 hidden flex flex-col items-center justify-center bg-black/85 backdrop-blur-md">
+        <div class="w-40 h-40 rounded-full vinyl-disc animate-spin-fast flex items-center justify-center border border-white/10 shadow-2xl">
+            <div class="w-14 h-14 rounded-full bg-vault-accent flex items-center justify-center">
+                <div class="w-4 h-4 rounded-full bg-vault-bg"></div>
+            </div>
+        </div>
+        <p class="mt-6 font-display text-lg font-semibold text-white tracking-wide">Digging through the crate...</p>
+    </div>
+
+    <script>
+        /* =====================================================================
+           STATE & STORAGE KEYS
+        ===================================================================== */
+        const STORAGE_KEY_COLLECTION = 'crate_digger_collection_v1';
+        const STORAGE_KEY_TOKEN = 'crate_digger_token_v1';
+        const STORAGE_KEY_USERNAME = 'crate_digger_username_v1';
+        const STORAGE_KEY_SOURCE = 'crate_digger_source_v1';
+
+        let allRecords = [];
+        let filteredRecords = [];
+        let currentView = 'grid';
+        let crateIndex = 0;
+        let currentModalRecord = null;
+
+        /* =====================================================================
+           RICH DEMO COLLECTION (Stylized SVG Placeholder Sleeves)
+        ===================================================================== */
+        function generateVinylCoverSVG(title, artist, c1, c2, accent) {
+            const safeTitle = title.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+            const safeArtist = artist.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+            const svg = `
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+                <defs>
+                    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="${c1}"/>
+                        <stop offset="100%" stop-color="${c2}"/>
+                    </linearGradient>
+                </defs>
+                <rect width="600" height="600" fill="url(#g)"/>
+                <circle cx="300" cy="300" r="190" fill="none" stroke="${accent}" stroke-width="2" opacity="0.35"/>
+                <circle cx="300" cy="300" r="130" fill="${accent}" opacity="0.16"/>
+                <rect x="44" y="44" width="512" height="512" fill="none" stroke="#ffffff" stroke-width="1" opacity="0.14"/>
+                <text x="64" y="470" fill="#ffffff" font-family="Space Grotesk, sans-serif" font-size="38" font-weight="700" opacity="0.95">${safeTitle.slice(0, 22)}</text>
+                <text x="64" y="514" fill="${accent}" font-family="Inter, sans-serif" font-size="22" font-weight="500" opacity="0.95">${safeArtist.slice(0, 30)}</text>
+            </svg>`;
+            return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+        }
+
+        const DEMO_RECORDS = [
+            {
+                id: 'demo-1', artist: 'Pink Floyd', title: 'The Dark Side of the Moon', year: 1973,
+                label: 'Harvest', catno: 'SHVL 804', format: 'Vinyl, LP, Album',
+                genres: ['Rock'], styles: ['Prog Rock', 'Psychedelic Rock'], date_added: '2025-07-07T18:00:00Z',
+                rating: 5, notes: 'Classic audiophile benchmark.',
+                cover: generateVinylCoverSVG('Dark Side of the Moon', 'PINK FLOYD', '#050507', '#18181b', '#e5a00d'),
+                url: 'https://www.discogs.com/master/10362-Pink-Floyd-The-Dark-Side-Of-The-Moon'
+            },
+            {
+                id: 'demo-2', artist: 'Amy Winehouse', title: 'Back to Black', year: 2006,
+                label: 'Island Records', catno: '171 304-1', format: 'Vinyl, LP, Album',
+                genres: ['Funk / Soul', 'Jazz'], styles: ['Soul', 'Rhythm & Blues'], date_added: '2025-10-04T15:30:00Z',
+                rating: 5, notes: 'Essential modern soul pressing. Sounds warm on vinyl.',
+                cover: generateVinylCoverSVG('Back to Black', 'AMY WINEHOUSE', '#111113', '#27272a', '#e5a00d'),
+                url: 'https://www.discogs.com/master/10037-Amy-Winehouse-Back-To-Black'
+            },
+            {
+                id: 'demo-3', artist: 'System of a Down', title: 'Toxicity', year: 2001,
+                label: 'American Recordings', catno: '501534 1', format: 'Vinyl, LP, Album',
+                genres: ['Rock'], styles: ['Nu Metal', 'Alternative Metal'], date_added: '2026-01-19T19:45:00Z',
+                rating: 5, notes: 'Heavyweight pressing with crisp low-end.',
+                cover: generateVinylCoverSVG('Toxicity', 'SYSTEM OF A DOWN', '#1c120c', '#3b2416', '#f59e0b'),
+                url: 'https://www.discogs.com/master/35626-System-Of-A-Down-Toxicity'
+            },
+            {
+                id: 'demo-4', artist: 'Sam Fender', title: 'Seventeen Going Under', year: 2021,
+                label: 'Polydor', catno: '384 657-0', format: 'Vinyl, LP, Album',
+                genres: ['Rock'], styles: ['Indie Rock', 'Heartland Rock'], date_added: '2026-02-02T12:10:00Z',
+                rating: 5, notes: 'Gatefold sleeve with lyric booklet.',
+                cover: generateVinylCoverSVG('Seventeen Going Under', 'SAM FENDER', '#0f172a', '#1e293b', '#38bdf8'),
+                url: 'https://www.discogs.com/master/2329597-Sam-Fender-Seventeen-Going-Under'
+            },
+            {
+                id: 'demo-5', artist: 'Little Simz', title: 'Sometimes I Might Be Introvert', year: 2021,
+                label: 'Age 101 Music', catno: 'AGE101001LP', format: '2x Vinyl, LP, Album',
+                genres: ['Hip Hop'], styles: ['Conscious', 'UK Hip Hop'], date_added: '2025-09-21T08:00:00Z',
+                rating: 5, notes: 'Lush orchestration — sounds huge on good speakers.',
+                cover: generateVinylCoverSVG('Introvert', 'LITTLE SIMZ', '#2d1b00', '#1a1100', '#fbbf24'),
+                url: 'https://www.discogs.com/master/2275705-Little-Simz-Sometimes-I-Might-Be-Introvert'
+            },
+            {
+                id: 'demo-6', artist: 'Loyle Carner', title: 'Hugo', year: 2022,
+                label: 'EMI', catno: '459 428-9', format: 'Vinyl, LP, Album',
+                genres: ['Hip Hop'], styles: ['UK Hip Hop', 'Conscious'], date_added: '2025-08-14T14:20:00Z',
+                rating: 5, notes: 'Sharp, intimate production throughout.',
+                cover: generateVinylCoverSVG('Hugo', 'LOYLE CARNER', '#18181b', '#27272a', '#a1a1aa'),
+                url: 'https://www.discogs.com/master/2830064-Loyle-Carner-Hugo'
+            },
+            {
+                id: 'demo-7', artist: 'Michael Kiwanuka', title: 'Kiwanuka', year: 2019,
+                label: 'Polydor', catno: '0814925', format: '2x Vinyl, LP, Album',
+                genres: ['Funk / Soul', 'Rock'], styles: ['Psychedelic Soul', 'Soul'], date_added: '2026-01-05T21:00:00Z',
+                rating: 5, notes: 'Mercury Prize winner. Dead quiet vinyl surface.',
+                cover: generateVinylCoverSVG('Kiwanuka', 'MICHAEL KIWANUKA', '#2c1810', '#4a2511', '#f59e0b'),
+                url: 'https://www.discogs.com/master/1627804-Michael-Kiwanuka-Kiwanuka'
+            },
+            {
+                id: 'demo-8', artist: 'Feeder', title: 'Echo Park', year: 2001,
+                label: 'Echo', catno: 'ECHLP 35', format: 'Vinyl, LP, Album',
+                genres: ['Rock'], styles: ['Alternative Rock', 'Indie Rock'], date_added: '2025-12-03T16:40:00Z',
+                rating: 4, notes: 'Classic early-2000s UK rock energy.',
+                cover: generateVinylCoverSVG('Echo Park', 'FEEDER', '#1e1b4b', '#312e81', '#818cf8'),
+                url: 'https://www.discogs.com/master/100797-Feeder-Echo-Park'
+            },
+            {
+                id: 'demo-9', artist: 'Bombay Bicycle Club', title: 'So Long, See You Tomorrow', year: 2014,
+                label: 'Island Records', catno: '376 315-8', format: 'Vinyl, LP, Album',
+                genres: ['Rock', 'Electronic'], styles: ['Indie Rock', 'Indie Pop'], date_added: '2026-02-10T11:20:00Z',
+                rating: 5, notes: 'Vibrant sleeve art and great pacing.',
+                cover: generateVinylCoverSVG('So Long, See You Tomorrow', 'BOMBAY BICYCLE CLUB', '#064e3b', '#0f766e', '#34d399'),
+                url: 'https://www.discogs.com/master/648604-Bombay-Bicycle-Club-So-Long-See-You-Tomorrow'
+            },
+            {
+                id: 'demo-10', artist: 'Miles Davis', title: 'Kind of Blue', year: 1959,
+                label: 'Columbia', catno: 'CL 1355', format: 'Vinyl, LP, Album, Mono',
+                genres: ['Jazz'], styles: ['Modal'], date_added: '2025-11-12T10:00:00Z',
+                rating: 5, notes: 'Timeless pressing. Side A sounds warm and spacious.',
+                cover: generateVinylCoverSVG('Kind of Blue', 'MILES DAVIS', '#0f2027', '#203a43', '#60a5fa'),
+                url: 'https://www.discogs.com/master/5460-Miles-Davis-Kind-Of-Blue'
+            }
+        ];
+
+        /* =====================================================================
+           INITIALIZATION
+        ===================================================================== */
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            initKeyboardAndTouch();
+            loadCachedState();
+        });
+
+        function loadCachedState() {
+            const savedUser = localStorage.getItem(STORAGE_KEY_USERNAME);
+            const savedToken = localStorage.getItem(STORAGE_KEY_TOKEN);
+            const savedSource = localStorage.getItem(STORAGE_KEY_SOURCE);
+            const savedData = localStorage.getItem(STORAGE_KEY_COLLECTION);
+
+            if (savedUser) document.getElementById('input-username').value = savedUser;
+            if (savedToken) document.getElementById('input-token').value = savedToken;
+
+            if (savedData) {
+                try {
+                    allRecords = JSON.parse(savedData);
+                    updateConnectionBadge(savedSource || 'Cached Vault');
+                    populateFilterDropdowns();
+                    applyFiltersAndRender();
+                    return;
+                } catch (e) {
+                    console.warn('Failed to parse cached collection', e);
+                }
+            }
+            // Fallback to Demo Preview so UI is instantly usable
+            loadDemoMode(false);
+        }
+
+        function updateConnectionBadge(label) {
+            document.getElementById('connection-badge').textContent = label;
+        }
+
+        function toggleConnectPanel() {
+            document.getElementById('connect-drawer').classList.toggle('hidden');
+        }
+
+        function toggleTokenVisibility() {
+            const input = document.getElementById('input-token');
+            const icon = document.getElementById('icon-eye');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.setAttribute('data-lucide', 'eye-off');
+            } else {
+                input.type = 'password';
+                icon.setAttribute('data-lucide', 'eye');
+            }
+            lucide.createIcons();
+        }
+
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const borderColor = type === 'error' ? 'border-red-500/40' : type === 'success' ? 'border-emerald-500/40' : 'border-vault-accent/40';
+            toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl bg-vault-card border ${borderColor} text-xs text-white shadow-xl animate-fade-in`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        /* =====================================================================
+           DISCOGS API INTEGRATION (With Pagination & Rate Limit Handling)
+        ===================================================================== */
+        async function fetchDiscogsCollection() {
+            const username = document.getElementById('input-username').value.trim();
+            const token = document.getElementById('input-token').value.trim();
+
+            if (!username) {
+                showToast('Please enter a Discogs username.', 'error');
+                return;
+            }
+
+            localStorage.setItem(STORAGE_KEY_USERNAME, username);
+            if (token) localStorage.setItem(STORAGE_KEY_TOKEN, token);
+
+            const progressWrap = document.getElementById('sync-progress');
+            const statusText = document.getElementById('sync-status-text');
+            const percentEl = document.getElementById('sync-percent');
+            const barEl = document.getElementById('sync-bar');
+            const fetchBtn = document.getElementById('btn-fetch-api');
+
+            progressWrap.classList.remove('hidden');
+            fetchBtn.disabled = true;
+            fetchBtn.classList.add('opacity-50');
+
+            const headers = { 'Accept': 'application/json' };
+            if (token) headers['Authorization'] = `Discogs token=${token}`;
+
+            let collected = [];
+            let page = 1;
+            let totalPages = 1;
+
+            try {
+                while (page <= totalPages) {
+                    statusText.textContent = `Fetching page ${page}${totalPages > 1 ? ' of ' + totalPages : ''}...`;
+                    const url = `https://api.discogs.com/users/${encodeURIComponent(username)}/collection/folders/0/releases?per_page=100&page=${page}&sort=artist&sort_order=asc`;
+                    
+                    const res = await fetch(url, { headers });
+
+                    if (res.status === 429) {
+                        statusText.textContent = 'Rate limit hit — pausing briefly...';
+                        await new Promise(r => setTimeout(r, 3000));
+                        continue;
+                    }
+                    if (!res.ok) {
+                        throw new Error(`Discogs API returned ${res.status}. Check username or token.`);
+                    }
+
+                    const data = await res.json();
+                    totalPages = data.pagination?.pages || 1;
+                    const releases = data.releases || [];
+
+                    for (const item of releases) {
+                        const info = item.basic_information || {};
+                        const artistStr = (info.artists || []).map(a => a.name.replace(/\s*\(\d+\)$/, '')).join(', ') || 'Unknown Artist';
+                        const labelObj = (info.labels || [])[0] || {};
+                        const fmtStr = (info.formats || []).map(f => {
+                            const desc = (f.descriptions || []).join(', ');
+                            return `${f.qty > 1 ? f.qty + 'x ' : ''}${f.name}${desc ? ', ' + desc : ''}`;
+                        }).join(' / ') || 'Vinyl';
+
+                        const fallbackCover = generateVinylCoverSVG(info.title || 'Untitled', artistStr, '#18181b', '#27272a', '#e5a00d');
+                        const coverImg = info.cover_image && !info.cover_image.endsWith('.gif') ? info.cover_image : fallbackCover;
+
+                        collected.push({
+                            id: item.instance_id || item.id,
+                            artist: artistStr,
+                            title: info.title || 'Untitled',
+                            year: info.year || 0,
+                            label: labelObj.name || '—',
+                            catno: labelObj.catno || '—',
+                            format: fmtStr,
+                            genres: info.genres || [],
+                            styles: info.styles || [],
+                            date_added: item.date_added || '',
+                            rating: item.rating || 0,
+                            notes: (item.notes || []).map(n => n.value).filter(Boolean).join(' • '),
+                            cover: coverImg,
+                            url: `https://www.discogs.com/release/${info.id || item.id}`
+                        });
+                    }
+
+                    const pct = Math.round((page / totalPages) * 100);
+                    barEl.style.width = `${pct}%`;
+                    percentEl.textContent = `${pct}%`;
+                    page++;
+
+                    if (page <= totalPages) {
+                        await new Promise(r => setTimeout(r, 850)); // Gentle pacing for rate limits
+                    }
+                }
+
+                allRecords = collected;
+                localStorage.setItem(STORAGE_KEY_COLLECTION, JSON.stringify(allRecords));
+                localStorage.setItem(STORAGE_KEY_SOURCE, username);
+                updateConnectionBadge(username);
+                populateFilterDropdowns();
+                applyFiltersAndRender();
+                showToast(`Synced ${allRecords.length} records from @${username}!`, 'success');
+                setTimeout(() => toggleConnectPanel(), 700);
+            } catch (err) {
+                showToast(err.message || 'Failed to sync from Discogs.', 'error');
+            } finally {
+                fetchBtn.disabled = false;
+                fetchBtn.classList.remove('opacity-50');
+                setTimeout(() => progressWrap.classList.add('hidden'), 1500);
+            }
+        }
+
+        function loadDemoMode(notify = true) {
+            allRecords = [...DEMO_RECORDS];
+            updateConnectionBadge('Demo Mode');
+            populateFilterDropdowns();
+            applyFiltersAndRender();
+            if (notify) showToast('Loaded Demo Preview vault.', 'info');
+        }
+
+        function clearCache() {
+            localStorage.removeItem(STORAGE_KEY_COLLECTION);
+            localStorage.removeItem(STORAGE_KEY_TOKEN);
+            localStorage.removeItem(STORAGE_KEY_SOURCE);
+            document.getElementById('input-token').value = '';
+            loadDemoMode(false);
+            showToast('Local cache & token cleared.', 'info');
+        }
+
+        /* =====================================================================
+           CSV IMPORT FALLBACK (Standard Discogs CSV Export)
+        ===================================================================== */
+        function handleCSVUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const rows = parseCSV(e.target.result);
+                    if (rows.length < 2) throw new Error('CSV appears empty.');
+                    const headers = rows[0].map(h => h.trim().toLowerCase());
+                    const idx = (name) => headers.indexOf(name);
+
+                    const parsed = [];
+                    for (let i = 1; i < rows.length; i++) {
+                        const r = rows[i];
+                        if (!r || r.length < 3) continue;
+                        const artist = r[idx('artist')] || 'Unknown Artist';
+                        const title = r[idx('title')] || 'Untitled';
+                        const year = parseInt(r[idx('released')]) || 0;
+                        const releaseId = r[idx('release_id')] || '';
+
+                        parsed.push({
+                            id: `csv-${i}-${releaseId}`,
+                            artist,
+                            title,
+                            year,
+                            label: r[idx('label')] || '—',
+                            catno: r[idx('catalog#')] || '—',
+                            format: r[idx('format')] || 'Vinyl',
+                            genres: ['Imported'],
+                            styles: [],
+                            date_added: r[idx('date added')] || '',
+                            rating: parseInt(r[idx('rating')]) || 0,
+                            notes: r[idx('collection notes')] || '',
+                            cover: generateVinylCoverSVG(title, artist, '#18181b', '#27272a', '#e5a00d'),
+                            url: releaseId ? `https://www.discogs.com/release/${releaseId}` : 'https://www.discogs.com'
+                        });
+                    }
+                    if (!parsed.length) throw new Error('No valid records found in CSV.');
+                    allRecords = parsed;
+                    localStorage.setItem(STORAGE_KEY_COLLECTION, JSON.stringify(allRecords));
+                    localStorage.setItem(STORAGE_KEY_SOURCE, 'CSV Import');
+                    updateConnectionBadge('CSV Import');
+                    populateFilterDropdowns();
+                    applyFiltersAndRender();
+                    showToast(`Imported ${parsed.length} records from CSV.`, 'success');
+                    toggleConnectPanel();
+                } catch (err) {
+                    showToast(err.message || 'Could not parse CSV file.', 'error');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function parseCSV(text) {
+            const rows = [];
+            let row = [], val = '', inQuotes = false;
+            for (let i = 0; i < text.length; i++) {
+                const c = text[i], next = text[i + 1];
+                if (c === '"' && inQuotes && next === '"') { val += '"'; i++; }
+                else if (c === '"') inQuotes = !inQuotes;
+                else if (c === ',' && !inQuotes) { row.push(val); val = ''; }
+                else if ((c === '\n' || c === '\r') && !inQuotes) {
+                    if (val || row.length) { row.push(val); rows.push(row); row = []; val = ''; }
+                } else val += c;
+            }
+            if (val || row.length) { row.push(val); rows.push(row); }
+            return rows;
+        }
+
+        /* =====================================================================
+           FILTERING, SORTING & DROPDOWNS
+        ===================================================================== */
+        function populateFilterDropdowns() {
+            const genres = new Set(), styles = new Set(), decades = new Set(), formats = new Set();
+
+            allRecords.forEach(r => {
+                (r.genres || []).forEach(g => genres.add(g));
+                (r.styles || []).forEach(s => styles.add(s));
+                if (r.year > 1900) decades.add(`${Math.floor(r.year / 10) * 10}s`);
+                if (r.format) {
+                    const baseFmt = r.format.split(',')[0].trim();
+                    if (baseFmt) formats.add(baseFmt);
+                }
+            });
+
+            fillSelect('filter-genre', 'All Genres', [...genres].sort());
+            fillSelect('filter-style', 'All Styles', [...styles].sort());
+            fillSelect('filter-decade', 'All Years', [...decades].sort().reverse());
+            fillSelect('filter-format', 'All Formats', [...formats].sort());
+        }
+
+        function fillSelect(id, defaultLabel, items) {
+            const el = document.getElementById(id);
+            el.innerHTML = `<option value="">${defaultLabel}</option>` +
+                items.map(i => `<option value="${i}">${i}</option>`).join('');
+        }
+
+        function applyFiltersAndRender() {
+            const q = document.getElementById('search-input').value.trim().toLowerCase();
+            const genre = document.getElementById('filter-genre').value;
+            const style = document.getElementById('filter-style').value;
+            const decade = document.getElementById('filter-decade').value;
+            const format = document.getElementById('filter-format').value;
+            const sort = document.getElementById('sort-select').value;
+
+            document.getElementById('btn-clear-search').classList.toggle('hidden', !q);
+            const hasFilter = q || genre || style || decade || format;
+            document.getElementById('btn-reset-filters').classList.toggle('hidden', !hasFilter);
+
+            filteredRecords = allRecords.filter(r => {
+                if (q) {
+                    const hay = `${r.artist} ${r.title} ${r.label} ${r.catno}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                if (genre && !(r.genres || []).includes(genre)) return false;
+                if (style && !(r.styles || []).includes(style)) return false;
+                if (decade && (!r.year || `${Math.floor(r.year / 10) * 10}s` !== decade)) return false;
+                if (format && !(r.format || '').startsWith(format)) return false;
+                return true;
+            });
+
+            filteredRecords.sort((a, b) => {
+                switch (sort) {
+                    case 'artist-asc': return a.artist.localeCompare(b.artist);
+                    case 'artist-desc': return b.artist.localeCompare(a.artist);
+                    case 'title-asc': return a.title.localeCompare(b.title);
+                    case 'year-desc': return (b.year || 0) - (a.year || 0);
+                    case 'year-asc': return (a.year || 9999) - (b.year || 9999);
+                    case 'added-desc': return (b.date_added || '').localeCompare(a.date_added || '');
+                    default: return 0;
+                }
+            });
+
+            document.getElementById('record-count').textContent =
+                `${filteredRecords.length} record${filteredRecords.length === 1 ? '' : 's'}`;
+
+            crateIndex = 0;
+            renderActiveView();
+        }
+
+        function clearSearch() {
+            document.getElementById('search-input').value = '';
+            applyFiltersAndRender();
+        }
+
+        function resetFilters() {
+            document.getElementById('search-input').value = '';
+            document.getElementById('filter-genre').value = '';
+            document.getElementById('filter-style').value = '';
+            document.getElementById('filter-decade').value = '';
+            document.getElementById('filter-format').value = '';
+            document.getElementById('sort-select').value = 'artist-asc';
+            applyFiltersAndRender();
+        }
+
+        /* =====================================================================
+           VIEW RENDERING (Grid, Crate Flip 3D, Compact List)
+        ===================================================================== */
+        function setViewMode(mode) {
+            currentView = mode;
+            ['grid', 'crate', 'list'].forEach(v => {
+                const btn = document.getElementById(`view-btn-${v}`);
+                if (v === mode) {
+                    btn.classList.add('bg-vault-accent', 'text-black');
+                    btn.classList.remove('text-vault-muted', 'hover:text-white');
+                } else {
+                    btn.classList.remove('bg-vault-accent', 'text-black');
+                    btn.classList.add('text-vault-muted', 'hover:text-white');
+                }
+            });
+            renderActiveView();
+        }
+
+        function renderActiveView() {
+            const empty = document.getElementById('empty-state');
+            const grid = document.getElementById('view-grid');
+            const crate = document.getElementById('view-crate');
+            const list = document.getElementById('view-list');
+
+            if (filteredRecords.length === 0) {
+                empty.classList.remove('hidden');
+                grid.classList.add('hidden');
+                crate.classList.add('hidden');
+                list.classList.add('hidden');
+                return;
+            }
+
+            empty.classList.add('hidden');
+            grid.classList.toggle('hidden', currentView !== 'grid');
+            crate.classList.toggle('hidden', currentView !== 'crate');
+            list.classList.toggle('hidden', currentView !== 'list');
+
+            if (currentView === 'grid') renderGrid();
+            else if (currentView === 'crate') renderCrate();
+            else if (currentView === 'list') renderList();
+        }
+
+        function renderGrid() {
+            const grid = document.getElementById('view-grid');
+            grid.innerHTML = filteredRecords.map((r, i) => `
+                <article class="record-card group cursor-pointer flex flex-col" onclick="openDetailModal('${r.id}')">
+                    <div class="relative aspect-square mb-3">
+                        <!-- Peeking Vinyl Disc (RIGHT SIDE ONLY) -->
+                        <div class="vinyl-peek absolute inset-y-2 right-0 w-[92%] rounded-full vinyl-disc flex items-center justify-center z-0 pointer-events-none">
+                            <div class="w-1/3 h-1/3 rounded-full bg-vault-accent flex items-center justify-center border border-black/30">
+                                <div class="w-2.5 h-2.5 rounded-full bg-vault-bg"></div>
+                            </div>
+                        </div>
+                        <!-- Album Sleeve -->
+                        <div class="sleeve-wrap relative z-10 w-full h-full rounded-lg overflow-hidden bg-vault-card border border-vault-border shadow-md">
+                            <img src="${r.cover}" alt="${r.title}" loading="lazy" class="w-full h-full object-cover">
+                        </div>
+                    </div>
+                    <div class="px-0.5 space-y-0.5">
+                        <h3 class="font-medium text-sm text-white truncate group-hover:text-vault-accent transition-colors">${r.title}</h3>
+                        <p class="text-xs text-vault-muted truncate">${r.artist}</p>
+                        <p class="text-[11px] text-zinc-500">${r.year || '—'}</p>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        function renderCrate() {
+            const stage = document.getElementById('crate-stage');
+            const total = filteredRecords.length;
+            if (crateIndex >= total) crateIndex = 0;
+            if (crateIndex < 0) crateIndex = total - 1;
+
+            const current = filteredRecords[crateIndex];
+            document.getElementById('crate-title').textContent = current.title;
+            document.getElementById('crate-artist').textContent = current.artist;
+            document.getElementById('crate-details').textContent = `${current.year || '—'} • ${current.format} • ${current.label}`;
+
+            let html = '';
+            // Show window of -3 to +3 sleeves around crateIndex
+            for (let offset = -3; offset <= 3; offset++) {
+                const idx = crateIndex + offset;
+                if (idx < 0 || idx >= total) continue;
+                const r = filteredRecords[idx];
+                const abs = Math.abs(offset);
+                const translateX = offset * 145;
+                const translateZ = -abs * 130;
+                const rotateY = offset === 0 ? 0 : (offset < 0 ? 28 : -28);
+                const scale = offset === 0 ? 1 : 0.84 - abs * 0.05;
+                const opacity = offset === 0 ? 1 : Math.max(0.2, 0.78 - abs * 0.2);
+                const zIndex = 30 - abs * 5;
+
+                html += `
+                    <div class="crate-item absolute w-64 h-64 sm:w-80 sm:h-80 rounded-xl overflow-hidden border border-white/15 shadow-2xl cursor-pointer bg-vault-card"
+                         onclick="${offset === 0 ? `openDetailModal('${r.id}')` : `jumpCrate(${idx})`}"
+                         style="transform: translateX(${translateX}px) translateZ(${translateZ}px) rotateY(${rotateY}deg) scale(${scale}); opacity: ${opacity}; z-index: ${zIndex};">
+                        <img src="${r.cover}" alt="${r.title}" class="w-full h-full object-cover pointer-events-none">
+                    </div>`;
+            }
+            stage.innerHTML = html;
+        }
+
+        function stepCrate(delta) {
+            if (!filteredRecords.length) return;
+            crateIndex = (crateIndex + delta + filteredRecords.length) % filteredRecords.length;
+            renderCrate();
+        }
+
+        function jumpCrate(idx) {
+            crateIndex = idx;
+            renderCrate();
+        }
+
+        function openActiveCrateModal() {
+            if (!filteredRecords.length) return;
+            openDetailModal(filteredRecords[crateIndex].id);
+        }
+
+        function renderList() {
+            const tbody = document.getElementById('list-tbody');
+            tbody.innerHTML = filteredRecords.map(r => `
+                <tr class="hover:bg-vault-hover/70 cursor-pointer transition-colors" onclick="openDetailModal('${r.id}')">
+                    <td class="py-2.5 pl-4 pr-2">
+                        <img src="${r.cover}" alt="${r.title}" loading="lazy" class="w-10 h-10 rounded object-cover border border-vault-border bg-zinc-900">
+                    </td>
+                    <td class="py-2.5 px-3 font-medium text-white">${r.artist}</td>
+                    <td class="py-2.5 px-3 text-zinc-200">${r.title}</td>
+                    <td class="py-2.5 px-3 text-xs text-vault-muted hidden md:table-cell">${r.label} <span class="text-zinc-500">• ${r.catno}</span></td>
+                    <td class="py-2.5 px-3 text-xs text-vault-muted hidden lg:table-cell">${r.format}</td>
+                    <td class="py-2.5 px-3 text-xs text-vault-muted">${r.year || '—'}</td>
+                    <td class="py-2.5 pl-3 pr-4 text-xs text-vault-accent/90 hidden sm:table-cell">${[...(r.genres || []), ...(r.styles || [])].slice(0, 2).join(', ') || '—'}</td>
+                </tr>
+            `).join('');
+        }
+
+        /* =====================================================================
+           ALBUM DETAIL MODAL & RANDOMIZER
+        ===================================================================== */
+        function openDetailModal(id, isRandom = false) {
+            const r = allRecords.find(x => String(x.id) === String(id));
+            if (!r) return;
+            currentModalRecord = r;
+
+            document.getElementById('modal-cover').src = r.cover;
+            document.getElementById('modal-title').textContent = r.title;
+            document.getElementById('modal-artist').textContent = r.artist;
+            document.getElementById('modal-label').textContent = r.label || '—';
+            document.getElementById('modal-catno').textContent = r.catno || '—';
+            document.getElementById('modal-year').textContent = r.year || '—';
+            document.getElementById('modal-format').textContent = r.format || '—';
+            document.getElementById('modal-added').textContent = r.date_added ? new Date(r.date_added).toLocaleDateString() : '—';
+            document.getElementById('modal-rating').textContent = r.rating ? '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating) : 'Unrated';
+            document.getElementById('modal-discogs-link').href = r.url || 'https://www.discogs.com';
+            document.getElementById('modal-random-badge').classList.toggle('hidden', !isRandom);
+
+            const tagsEl = document.getElementById('modal-tags');
+            const tags = [...(r.genres || []), ...(r.styles || [])];
+            tagsEl.innerHTML = tags.map(t =>
+                `<span class="px-2.5 py-0.5 rounded-full bg-vault-bg border border-vault-border text-[11px] text-zinc-300">${t}</span>`
+            ).join('');
+
+            const notesWrap = document.getElementById('modal-notes-wrap');
+            if (r.notes) {
+                notesWrap.classList.remove('hidden');
+                document.getElementById('modal-notes').textContent = r.notes;
+            } else {
+                notesWrap.classList.add('hidden');
+            }
+
+            document.getElementById('detail-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeDetailModal() {
+            document.getElementById('detail-modal').classList.add('hidden');
+        }
+
+        function openRandomizer() {
+            const pool = filteredRecords.length ? filteredRecords : allRecords;
+            if (!pool.length) {
+                showToast('No records available to spin.', 'error');
+                return;
+            }
+            closeDetailModal();
+            const overlay = document.getElementById('randomizer-overlay');
+            overlay.classList.remove('hidden');
+
+            setTimeout(() => {
+                overlay.classList.add('hidden');
+                const pick = pool[Math.floor(Math.random() * pool.length)];
+                openDetailModal(pick.id, true);
+            }, 850);
+        }
+
+        /* =====================================================================
+           KEYBOARD & TOUCH INTERACTIONS
+        ===================================================================== */
+        function initKeyboardAndTouch() {
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') closeDetailModal();
+                if (currentView === 'crate' && document.getElementById('detail-modal').classList.contains('hidden')) {
+                    if (e.key === 'ArrowRight') stepCrate(1);
+                    if (e.key === 'ArrowLeft') stepCrate(-1);
+                }
+            });
+
+            // Close modal on backdrop click
+            document.getElementById('detail-modal').addEventListener('click', (e) => {
+                if (e.target.id === 'detail-modal') closeDetailModal();
+            });
+
+            // Touch swipe for Crate Flip Mode
+            let startX = 0;
+            const stage = document.getElementById('crate-stage');
+            stage.addEventListener('touchstart', (e) => { startX = e.changedTouches[0].screenX; }, { passive: true });
+            stage.addEventListener('touchend', (e) => {
+                const diff = e.changedTouches[0].screenX - startX;
+                if (Math.abs(diff) > 45) stepCrate(diff < 0 ? 1 : -1);
+            }, { passive: true });
+        }
+    </script>
+</body>
+</html>
